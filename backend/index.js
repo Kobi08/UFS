@@ -1,14 +1,9 @@
-const express = require("express");
+// ./ this is used to loads our own local module
+const app = require("./app");
 
-const app = express();
+const PORT = 3000;
 
-app.get("/api/v1/health",function(req,res){
-      res.json({
-        status: "active",
-        service : "unicore-backend"
-      });
-});
-
-app.listen(3000,function(){
-  console.log("server running at localhost 3000");
+// ============Starting the server===============
+app.listen(PORT,function(){
+  console.log(`server running at localhost ${PORT}`);
 });
