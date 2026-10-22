@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "asset_789",
+      "assetCode": "LAB-OSC-001",
+      "name": "Digital Oscilloscope",
+      "categoryId": "cat_01",
+      "categoryName": "Laboratory Equipment",
+      "locationId": "loc_01",
+      "locationName": "Electronics Lab",
+      "operationalStatus": "OPERATIONAL"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 1,
+    "totalPages": 1
+  }
+}
