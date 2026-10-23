@@ -1,6 +1,9 @@
 // ====== defining application=========
-const express = require("express")
+const express = require("express");
+
 const assetsRouter = require("./routes/assets.routes");
+
+const authRouter = require("./routes/auth.routes")
 
 const app = express();
 
@@ -12,6 +15,7 @@ app.get("/api/v1/health", function(req,res){
 });
 
 app.use("/api/v1/assets",assetsRouter);
+app.use("/api/v1/auth",authRouter);
 
 
 
