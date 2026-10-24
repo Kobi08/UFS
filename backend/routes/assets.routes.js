@@ -1,10 +1,9 @@
-const express = require("express");
-const requireAuth = require("../midleware/requireAuth");
+import express from "express"
+import { requireAuth } from "../midleware/requireAuth.js";
+import { listAssets } from "../controller/assets.controller.js";
 
-const assetsController = require("../controller/assets.controller");
+export const assetsRoutes = express.Router()
 
-const router = express.Router();
 
-router.get("/",requireAuth,assetsController.listAssets);
+assetsRoutes.get("/", requireAuth, listAssets)
 
-module.exports = router;

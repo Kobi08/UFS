@@ -1,25 +1,20 @@
-// ====== defining application=========
-const express = require("express");
+import express from "express"
+import { assetsRoutes } from "./routes/assets.routes.js"
+import { authRoutes } from "./routes/auth.routes.js";
 
-const assetsRouter = require("./routes/assets.routes");
 
-const authRouter = require("./routes/auth.routes")
+export const app = express();
 
-const app = express();
-
-app.get("/api/v1/health", function(req,res){
+app.get("/api/v1/health", function (req, res) {
     res.json({
-        status : "active",
-        service : "unicore-backend"
+        status: "active",
+        service: "unicore-backend"
     });
 });
 
-app.use("/api/v1/assets",assetsRouter);
-app.use("/api/v1/auth",authRouter);
+app.use("/api/v1/assets", assetsRoutes);
+app.use("/api/v1/auth", authRoutes);
 
 
 
-// creates an object and export it so that others can use it
-
-module.exports=app;
 

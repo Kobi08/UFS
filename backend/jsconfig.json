@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+   "checkJs": true,
+    "noImplicitAny": false,
+    "strict": false
+  },
+  "include": ["**/*.js", "controller/auth.controller.js"],
+  "exclude": ["node_modules"]
+}

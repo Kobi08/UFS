@@ -1,6 +1,4 @@
-const { get } = require("../app");
-
-function sendNotImplemented(res){
+function sendNotImplemented(res) {
     return res.status(501).json({
         error: {
             code: "NOT_IMPLEMENTED",
@@ -9,18 +7,18 @@ function sendNotImplemented(res){
     });
 }
 
-function login(req,res){
+export function login(req,res) {
     return sendNotImplemented(res);
 }
 
-function getMe(req,res){
+export function getMe(req,res) {
     return sendNotImplemented(res);
 }
 
-function logout(req,res){
+export function logout(req,res) {
     return sendNotImplemented(res);
 }
 
-module.exports={
-    login,getMe,logout
-};
+
+
+
