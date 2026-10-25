@@ -4,9 +4,11 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
    "checkJs": true,
+       "noEmit": true,
+
     "noImplicitAny": false,
     "strict": false
   },
-  "include": ["**/*.js", "controller/auth.controller.js"],
+  "include": ["src/**/*.js", "tests/**/*.js"],
   "exclude": ["node_modules"]
 }

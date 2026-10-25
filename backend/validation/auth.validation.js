@@ -1,8 +1,7 @@
-const { z } = require("zod");
+import { z } from 'zod'
 
-const loginSchema = z.strictObject({
+export const loginSchema = z.strictObject({
     email: z.email(),
     password: z.string().min(1)
 });
 
-module.exports = { loginSchema};
