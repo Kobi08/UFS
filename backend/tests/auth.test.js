@@ -1,6 +1,7 @@
 import test from "node:test";
 import supertest from "supertest";
 import { app } from "../app.js";
+import assert from "node:assert/strict";
 
 
 
@@ -67,7 +68,7 @@ test("Login rejects unexpected fields", async () => {
         })
         .expect(400);
 
-    const assert = require("node:assert/strict");
+   
 
     assert.equal(
         response.body.error.code,

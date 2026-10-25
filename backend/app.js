@@ -4,6 +4,7 @@ import { authRoutes } from "./routes/auth.routes.js";
 
 
 export const app = express();
+app.use(express.json());
 
 app.get("/api/v1/health", function (req, res) {
     res.json({
