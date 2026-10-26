@@ -24,4 +24,25 @@ export function logout(req,res,next) {
 
 
 
+//////Login controller//////
+
+export function createLoginController({ loginUser }) {
+
+    return async function handleLogin(req, res, next) {
+        try {
+            const result = await loginUser(req.body);
+
+            return res.status(200).json({
+                data: result
+            });
+
+        } catch (error) {
+            return next(error);
+        }
+    };
+}
+
+
+
+
 
