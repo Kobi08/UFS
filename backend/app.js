@@ -1,6 +1,8 @@
 import express from "express"
 import { assetsRoutes } from "./routes/assets.routes.js"
 import { authRoutes } from "./routes/auth.routes.js";
+import { notFoundHandler } from "./midleware/notFound.middleware.js";
+import { errorHandler } from "./midleware/error.middleware.js";
 
 
 export const app = express();
@@ -15,6 +17,11 @@ app.get("/api/v1/health", function (req, res) {
 
 app.use("/api/v1/assets", assetsRoutes);
 app.use("/api/v1/auth", authRoutes);
+
+///////////////////////////////
+app.use(notFoundHandler);
+app.use(errorHandler);
+
 
 
 

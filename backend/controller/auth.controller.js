@@ -1,22 +1,25 @@
-function sendNotImplemented(res) {
-    return res.status(501).json({
-        error: {
-            code: "NOT_IMPLEMENTED",
-            message: "Authentication is not implemented yet."
-        }
-    });
+import { ApiError } from "../utils/apiError.js";
+
+
+
+function sendNotImplemented(next) {
+    return next(new ApiError(
+        501,
+        "NOT_IMPLEMENTED",
+        "Authentication is not implemented yet."
+    ));
 }
 
-export function login(req,res) {
-    return sendNotImplemented(res);
+export function login(req,res,next) {
+    return sendNotImplemented(next);
 }
 
-export function getMe(req,res) {
-    return sendNotImplemented(res);
+export function getMe(req,res,next) {
+    return sendNotImplemented(next);
 }
 
-export function logout(req,res) {
-    return sendNotImplemented(res);
+export function logout(req,res,next) {
+    return sendNotImplemented(next);
 }
 
 
