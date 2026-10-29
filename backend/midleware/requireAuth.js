@@ -1,6 +1,6 @@
-function requireAuth(req,res,next){
+export function requireAuth(req, res, next) {
 
-    if(!req.user){
+    if (!req.user) {
         return res.status(401).json({
             error: {
                 code: "AUTHENTICATION_REQUIRED",
@@ -12,4 +12,3 @@ function requireAuth(req,res,next){
     next();
 }
 
-module.exports = requireAuth;

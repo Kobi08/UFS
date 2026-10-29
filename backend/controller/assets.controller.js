@@ -1,4 +1,4 @@
-function listAssets(req,res){
+export function listAssets(req,res){
     return res.status(200).json({
             data: [],
             meta: {
@@ -11,4 +11,5 @@ function listAssets(req,res){
     });
 }
 
-module.exports = {listAssets};
+
+

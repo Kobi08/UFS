@@ -1,0 +1,100 @@
+import { ApiError } from "../utils/apiError.js";
+
+
+
+export function createAssetService({ assetRepository }) {
+
+    /**
+ * @param {object} options
+ * @param {object} options.auth
+ * @param {string} [options.auth.organizationId]
+ * @param {object} [options.query]
+ * @param {number} [options.query.page]
+ * @param {number} [options.query.limit]
+ * @param {string} [options.query.search]
+ * @param {string} [options.query.status]
+ * @param {string} [options.query.categoryId]
+ * @param {string} [options.query.locationId]
+ */
+
+    async function listAssets({ auth, query = {} }) {
+
+        // Organization must come from trusted authentication.
+        if (!auth?.organizationId) {
+            throw new ApiError(
+                401,
+                "AUTHENTICATION_REQUIRED",
+                "Authentication is required."
+            );
+        }
+
+        const {
+            page = 1,
+            limit = 10,
+            search,
+            status,
+            categoryId,
+            locationId
+        } = query;
+
+        // Basic defensive checks.
+        if (
+            !Number.isSafeInteger(page) || page < 1 ||
+            !Number.isSafeInteger(limit) || limit < 1 ||
+            !Number.isSafeInteger((page - 1) * limit)
+        ) {
+            throw new ApiError(
+                400,
+                "VALIDATION_ERROR",
+                "Invalid pagination parameters."
+            );
+        }
+
+        // These filters must apply to BOTH database queries.
+        const filters = {
+            organizationId: auth.organizationId
+        };
+
+        if (search?.trim()) {
+            filters.search = search.trim();
+        }
+
+        if (status) {
+            filters.operationalStatus = status;
+        }
+
+        if (categoryId) {
+            filters.categoryId = categoryId;
+        }
+
+        if (locationId) {
+            filters.locationId = locationId;
+        }
+
+        const skip = (page - 1) * limit;
+
+        const [assets, total] = await Promise.all([
+            assetRepository.findMany({
+                filters,
+                skip,
+                take: limit
+            }),
+
+            assetRepository.count({
+                filters
+            })
+        ]);
+
+        return {
+            data: assets,
+            meta: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit)
+            }
+        };
+    }
+
+    return { listAssets };
+}
