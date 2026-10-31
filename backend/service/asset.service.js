@@ -85,6 +85,11 @@ export function createAssetService({ assetRepository }) {
             })
         ]);
 
+        //instead we can tell it like,
+        //const assets = await asstrepository.findMany({...}),
+        // but it will execute it sequentialy first it will wait for find.many then it will wait for total.
+        // so parallel execution using promise.all()
+
         return {
             data: assets,
             meta: {

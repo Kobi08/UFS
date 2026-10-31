@@ -5,5 +5,4 @@ import { listAssets } from "../controller/assets.controller.js";
 export const assetsRoutes = express.Router()
 
 
-assetsRoutes.get("/", requireAuth, listAssets)
-
+assetsRoutes.get("/",requireAuth, listAssets)
