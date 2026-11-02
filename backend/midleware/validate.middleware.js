@@ -4,8 +4,8 @@ export function validateBody(schema) {
 
         const result = schema.safeParse(req.body);
 
-        console.log("Request body:", req.body);
-        console.log("Validation result:", result);
+        // console.log("Request body:", req.body);
+        // console.log("Validation result:", result);
 
         if (!result.success) {
             return res.status(400).json({
