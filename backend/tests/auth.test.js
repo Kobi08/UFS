@@ -5,21 +5,21 @@ import assert from "node:assert/strict";
 
 
 
-test("POST /api/v1/auth/login is not implemented yet", async () => {
-    await supertest(app)
-        .post("/api/v1/auth/login")
-        .send({
-            email: "student@example.com",
-            password: "example-password"
-        })
-        .expect(501)
-        .expect({
-            error: {
-                code: "NOT_IMPLEMENTED",
-                message: "Authentication is not implemented yet."
-            }
-        });
-});
+// test("POST /api/v1/auth/login is not implemented yet", async () => {
+//     await supertest(app)
+//         .post("/api/v1/auth/login")
+//         .send({
+//             email: "student@example.com",
+//             password: "example-password"
+//         })
+//         .expect(501)
+//         .expect({
+//             error: {
+//                 code: "NOT_IMPLEMENTED",
+//                 message: "Authentication is not implemented yet."
+//             }
+//         });
+// });
 
 
 test("Login rejects invalid email", async () => {

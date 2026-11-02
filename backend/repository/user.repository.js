@@ -15,4 +15,34 @@ export async function findUserByEmail(email) {
     });
 }
 
+export async function loadAuthContext(userId) {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+            id: true,
+            status: true,
+            role: true,
+            organizationId: true,
+            organization: {
+                select: {
+                    status: true
+                }
+            }
+        }
+    });
 
+    if (
+        !user ||
+        user.status !== "ACTIVE" ||
+        user.organization.status !== "ACTIVE"
+    ) {
+        return null;
+    }
+
+    return {
+        userId: user.id,
+        organizationId: user.organizationId,
+        role: user.role
+    };
+
+}
