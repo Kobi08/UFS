@@ -43,6 +43,52 @@ export function createLoginController({ loginUser }) {
 }
 
 
+/////// GET USER CONTROLLER //////
+
+
+export function createMeController({ getCurrentUser }) {
+
+    return async function handleMe(req, res, next) {
+        try {
+            const profile = await getCurrentUser({
+                userId: req.user?.id,
+                organizationId: req.user?.organizationId
+            });
+
+            return res.status(200).json({
+                data: profile
+            });
+
+        } catch (error) {
+            return next(error);
+        }
+    };
+}
+
+
+
+///////////LOGOUT CONTROLLER ////////
+
+export function createLogoutController({ logoutCurrentToken }) {
+
+    return async function handleLogout(req, res, next) {
+        try {
+            await logoutCurrentToken({
+                jti: req.auth?.jti,
+                exp: req.auth?.exp
+            });
+
+            return res.status(200).json({
+                data: {
+                    message: "Logged out successfully."
+                }
+            });
+
+        } catch (error) {
+            return next(error);
+        }
+    };
+}
 
 
 
