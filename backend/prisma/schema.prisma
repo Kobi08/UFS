@@ -50,29 +50,21 @@ model User {
   role   Role         @default(STANDARD_USER)
   status RecordStatus @default(ACTIVE)
 
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  revokedTokens RevokedToken[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([organizationId])
 }
 
 model RevokedToken {
-  // Unique ID of the JWT (jti claim).
-  jti String @id
+  // Unique JWT identifier, generated as a UUID.
+  jti String @id @db.Uuid
 
-  // ID of the user who owns the token.
-  userId String @db.Uuid
-
-  // Relationship with the User table.
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  // Time when the token was revoked.
-  revokedAt DateTime @default(now())
-
-  // Original expiration time of the JWT.
+  // Original token expiration.
   expiresAt DateTime
 
-  @@index([userId])
+  // Time the token was revoked.
+  revokedAt DateTime @default(now())
+
   @@index([expiresAt])
 }

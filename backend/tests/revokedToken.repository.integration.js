@@ -10,15 +10,12 @@ import {
     isTokenRevoked
 } from "../repository/revokedToken.repository.js";
 
-// SAFETY: Never run this test against development
-// or production databases.
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
+// Protect development and production databases.
+if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is missing.");
 }
 
-const target = new URL(databaseUrl);
+const target = new URL(process.env.DATABASE_URL);
 
 if (
     !["localhost", "127.0.0.1"].includes(target.hostname) ||
@@ -30,108 +27,71 @@ if (
     );
 }
 
-test("RevokedToken repository works with PostgreSQL", async () => {
+test("RevokedToken repository persists JWT revocation", async () => {
 
-    let organizationId;
-    let userId;
+    // Create a unique token ID for this test.
+    const jti = randomUUID();
+
+    // JWT expires in 15 minutes.
+    const exp = Math.floor(Date.now() / 1000) + 900;
 
     try {
-        // STEP 1: Create a temporary organization.
-        const organization = await prisma.organization.create({
-            data: {
-                name: "Revocation Test Organization",
-                type: "UNIVERSITY",
-                status: "ACTIVE"
-            }
-        });
+        // TEST 1: Token has not been revoked.
+        assert.equal(await isTokenRevoked(jti), false);
 
-        organizationId = organization.id;
-
-        // STEP 2: Create a temporary user.
-        const user = await prisma.user.create({
-            data: {
-                name: "Revocation Test User",
-                email: `revocation-${randomUUID()}@example.invalid`,
-                passwordHash: "synthetic-test-only",
-                organizationId,
-                role: "STANDARD_USER",
-                status: "ACTIVE"
-            }
-        });
-
-        userId = user.id;
-
-        // Generate a unique JWT identifier.
-        const jti = randomUUID();
-
-        // Token expires 15 minutes from now.
-        // JWT expiration is measured in seconds.
-        const exp = Math.floor(Date.now() / 1000) + 900;
-
-        // STEP 3: Token should initially be valid.
-        const before = await isTokenRevoked(jti);
-
-        assert.equal(before, false);
-
-        // STEP 4: Revoke the token.
+        // TEST 2: Revoke the token.
         const first = await revokeToken({
             jti,
-            userId,
             exp
         });
 
         assert.equal(first.jti, jti);
-        assert.equal(first.userId, userId);
+
+        // Verify that JWT seconds were converted correctly.
         assert.equal(
             first.expiresAt.getTime(),
             exp * 1000
         );
 
-        // STEP 5: Confirm PostgreSQL remembers it.
-        const after = await isTokenRevoked(jti);
+        // TEST 3: PostgreSQL remembers the revocation.
+        assert.equal(await isTokenRevoked(jti), true);
 
-        assert.equal(after, true);
-
-        // STEP 6: Revoke the same token again.
+        // TEST 4: Revoking the same token again is safe.
         const second = await revokeToken({
             jti,
-            userId,
             exp
         });
 
         assert.equal(second.jti, jti);
 
-        // STEP 7: Confirm there is only one record.
+        // TEST 5: No duplicate row was created.
         const count = await prisma.revokedToken.count({
             where: { jti }
         });
 
         assert.equal(count, 1);
 
-        // STEP 8: Another token should not be revoked.
-        const unknown = await isTokenRevoked(randomUUID());
+        // TEST 6: Unknown token is not revoked.
+        assert.equal(
+            await isTokenRevoked(randomUUID()),
+            false
+        );
 
-        assert.equal(unknown, false);
+        // TEST 7: Invalid identifiers are rejected.
+        await assert.rejects(
+            () => isTokenRevoked("invalid-token-id"),
+            /valid JWT UUID/
+        );
 
     } finally {
 
-        // Always remove temporary test records.
-        if (userId) {
+        // Remove only the token created by this test.
+        try {
             await prisma.revokedToken.deleteMany({
-                where: { userId }
+                where: { jti }
             });
-
-            await prisma.user.delete({
-                where: { id: userId }
-            });
+        } finally {
+            await prisma.$disconnect();
         }
-
-        if (organizationId) {
-            await prisma.organization.delete({
-                where: { id: organizationId }
-            });
-        }
-
-        await prisma.$disconnect();
     }
 });
