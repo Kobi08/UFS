@@ -1,8 +1,16 @@
 import { ApiError } from "../utils/apiError.js";
+import {
+    PERMISSIONS,
+    hasPermission
+} from "../common/permissions.js";
+
+import {
+    DuplicateAssetCodeError
+} from "../common/asset.errors.js";
 
 
 
-export function createAssetService({ assetRepository }) {
+export function createAssetService({ assetRepository,categoryRepository,locationRepository }) {
 
     /**
  * @param {object} options
@@ -100,6 +108,8 @@ export function createAssetService({ assetRepository }) {
             }
         };
     }
+
+    
 
     return { listAssets };
 }
