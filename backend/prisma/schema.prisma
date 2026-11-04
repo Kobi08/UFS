@@ -4,7 +4,6 @@
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -28,32 +27,44 @@ enum RecordStatus {
 }
 
 model Organization {
-  id        String       @id @default(uuid()) @db.Uuid
-  name      String
-  type      String
-  status    RecordStatus @default(ACTIVE)
+  id     String       @id @default(uuid()) @db.Uuid
+  name   String
+  type   String
+  status RecordStatus @default(ACTIVE)
 
-  users     User[]
+  users User[]
 
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model User {
-  id             String       @id @default(uuid()) @db.Uuid
-  name           String
-  email          String       @unique
-  passwordHash   String
+  id           String @id @default(uuid()) @db.Uuid
+  name         String
+  email        String @unique
+  passwordHash String
 
   organizationId String       @db.Uuid
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  role           Role         @default(STANDARD_USER)
-  status         RecordStatus @default(ACTIVE)
+  role   Role         @default(STANDARD_USER)
+  status RecordStatus @default(ACTIVE)
 
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([organizationId])
 }
 
+model RevokedToken {
+  // Unique JWT identifier, generated as a UUID.
+  jti String @id @db.Uuid
+
+  // Original token expiration.
+  expiresAt DateTime
+
+  // Time the token was revoked.
+  revokedAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
