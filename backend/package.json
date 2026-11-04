@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node index.js",
     "test": "node --test",
-    "test:db": "node --test tests/user.repository.integration.js"
+    "test:db": "node --test tests/user.repository.integration.js tests/authProfile.repository.integration.js tests/login.database.integration.js tests/revokedToken.repository.integration.js"
   },
   "keywords": [],
   "author": "",
@@ -15,12 +15,12 @@
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "argon2": "^0.45.1",
+    "dotenv": "^18.0.9",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "dotenv": "^18.0.9",
     "prisma": "^6.19.3",
     "supertest": "^7.3.1"
   }

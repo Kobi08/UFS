@@ -15,7 +15,18 @@ export async function findUserByEmail(email) {
     });
 }
 
+const UUID_PATTERN =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function loadAuthContext(userId) {
+
+      if (
+        typeof userId !== "string" ||
+        !UUID_PATTERN.test(userId)
+    ) {
+        return null;
+    }
+    
     const user = await prisma.user.findUnique({
         where: { id: userId },
         select: {

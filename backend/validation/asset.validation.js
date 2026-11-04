@@ -30,3 +30,37 @@ export const assetListQuerySchema = z.strictObject({
     categoryId: z.string().trim().min(1).max(100).optional(),
     locationId: z.string().trim().min(1).max(100).optional()
 });
+
+
+
+const optionalText = (maxLength) =>
+    z.string().trim().min(1).max(maxLength).optional();
+
+export const createAssetBodySchema = z.strictObject({
+    assetCode: z.string()
+        .trim()
+        .min(3)
+        .max(50)
+        .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/),
+
+    name: z.string()
+        .trim()
+        .min(2)
+        .max(120),
+
+    description: optionalText(1000),
+
+    categoryId: z.uuid(),
+    locationId: z.uuid(),
+
+    operationalStatus: z.enum([
+        "OPERATIONAL",
+        "UNAVAILABLE",
+        "UNDER_MAINTENANCE",
+        "RETIRED"
+    ]),
+
+    manufacturer: optionalText(120),
+    model: optionalText(120),
+    serialNumber: optionalText(120)
+});
