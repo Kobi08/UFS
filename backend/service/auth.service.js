@@ -73,3 +73,56 @@ export function createLoginService({
         };
     };
 }
+
+
+
+export function createMeService({ findAuthProfile }) {
+
+    return async function getCurrentUser({
+        userId,
+        organizationId
+    }) {
+        if (!userId || !organizationId) {
+            throw new ApiError(
+                401,
+                "AUTHENTICATION_REQUIRED",
+                "Authentication is required."
+            );
+        }
+
+        const profile = await findAuthProfile({
+            userId,
+            organizationId
+        });
+
+        if (!profile) {
+            throw new ApiError(
+                401,
+                "AUTHENTICATION_REQUIRED",
+                "Authentication is required."
+            );
+        }
+
+        return profile;
+    };
+}
+
+export function createLogoutService({ revokeToken }) {
+
+    return async function logoutCurrentToken({ jti, exp }) {
+
+        if (
+            typeof jti !== "string" ||
+            !jti ||
+            !Number.isSafeInteger(exp)
+        ) {
+            throw new ApiError(
+                401,
+                "AUTHENTICATION_REQUIRED",
+                "Authentication is required."
+            );
+        }
+
+        await revokeToken({ jti, exp });
+    };
+}
