@@ -4,6 +4,7 @@ import { isDemo } from "./config.js";
 import { useWorkspace } from "../demo/WorkspaceState.js";
 import { Unavailable, Loading, StatusPage } from "../components/States.jsx";
 import { LiveDashboard, LiveAssets } from "../pages/LivePages.jsx";
+import { LiveAssetForm, LiveAssetDetails } from "../pages/LiveAssetWorkflow.jsx";
 const load = (path, name = "default") =>
   lazy(() => path().then((module) => ({ default: module[name] })));
 const Dashboard = load(() => import("../pages/Dashboard.jsx"));
@@ -60,10 +61,10 @@ const Organization = load(
 );
 const Profile = load(() => import("../pages/AccountPages.jsx"), "Profile");
 const States = load(() => import("../pages/AccountPages.jsx"), "StateShowcase");
-function Feature({ name, children, roles }) {
+function Feature({ name, children, live, roles }) {
   const { role } = useWorkspace();
   if (roles && !roles.includes(role)) return <StatusPage type="403" />;
-  return isDemo ? children : <Unavailable feature={name} />;
+  return isDemo ? children : (live ?? <Unavailable feature={name} />);
 }
 const managers = ["ASSET_MANAGER", "ADMINISTRATOR"];
 export default function AppRoutes() {
@@ -85,7 +86,7 @@ export default function AppRoutes() {
         <Route
           path="/assets/new"
           element={
-            <Feature name="Asset registration" roles={managers}>
+            <Feature name="Asset registration" roles={managers} live={<LiveAssetForm />}>
               <AssetForm key="new" />
             </Feature>
           }
@@ -101,7 +102,7 @@ export default function AppRoutes() {
         <Route
           path="/assets/:id"
           element={
-            <Feature name="Asset details">
+            <Feature name="Asset details" live={<LiveAssetDetails />}>
               <AssetDetails />
             </Feature>
           }
