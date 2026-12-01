@@ -1,0 +1,96 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --ink: #0a1c33;
+  --mut: #46617f;
+  --card: rgba(255, 255, 255, 0.82);
+  --cardS: rgba(255, 255, 255, 0.95);
+  --line: rgba(10, 28, 51, 0.13);
+  --sky: #0ea5e9;
+  --pink: #ff2e93;
+  --btn: #0a1c33;
+  --btnx: #ffffff;
+  --ok: #0a9d6e;
+  --warn: #c27803;
+  --bad: #d4264e;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink: #eaf6ff;
+  --mut: #8fb0cf;
+  --card: rgba(8, 18, 32, 0.84);
+  --cardS: rgba(12, 24, 40, 0.96);
+  --line: rgba(255, 255, 255, 0.14);
+  --sky: #2aa8e8;
+  --pink: #ff3ec8;
+  --btn: #ffffff;
+  --btnx: #05070b;
+  --ok: #35e0a1;
+  --warn: #ffc24a;
+  --bad: #ff6b8b;
+  color-scheme: dark;
+}
+.uc-premium-shell {
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+}
+.uc-premium-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+.uc-premium-tools {
+  position: fixed;
+  z-index: 40;
+  top: max(16px, env(safe-area-inset-top));
+  right: 24px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.uc-premium-auto,
+.uc-premium-theme {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 18px #0a1c3312;
+}
+.uc-premium-auto {
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.uc-premium-auto[aria-pressed="true"] {
+  border-color: var(--pink);
+}
+.uc-premium-theme {
+  height: 39px;
+  width: 39px;
+  font-size: 23px;
+  display: grid;
+  place-items: center;
+}
+.uc-premium-auto:hover,
+.uc-premium-theme:hover {
+  border-color: var(--sky);
+}
+@media (max-width: 600px) {
+  .uc-premium-tools {
+    top: 12px;
+    right: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uc-premium-shell *,
+  .uc-premium-shell *::before,
+  .uc-premium-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
