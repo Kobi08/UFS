@@ -187,5 +187,32 @@ async function createAsset({ auth, data }) {
 }
 
 
-    return { listAssets, createAsset };
+
+    async function getAssetById({ auth, assetId }) {
+        if (!auth?.organizationId) {
+            throw new ApiError(401, "AUTHENTICATION_REQUIRED", "Authentication is required.");
+        }
+        const asset = await assetRepository.findByIdInOrganization({
+            id: assetId, organizationId: auth.organizationId
+        });
+        if (!asset) {
+            throw new ApiError(404, "ASSET_NOT_FOUND", "Asset not found.");
+        }
+        return asset;
+    }
+
+    // Read-only reference records required to register an asset.
+    // Both queries are always scoped to the authenticated organization.
+    async function listAssetOptions({ auth }) {
+        if (!auth?.organizationId) {
+            throw new ApiError(401, "AUTHENTICATION_REQUIRED", "Authentication is required.");
+        }
+        const [categories, locations] = await Promise.all([
+            categoryRepository.findManyInOrganization({ organizationId: auth.organizationId }),
+            locationRepository.findManyInOrganization({ organizationId: auth.organizationId })
+        ]);
+        return { categories, locations };
+    }
+
+    return { listAssets, createAsset, getAssetById, listAssetOptions };
 }
