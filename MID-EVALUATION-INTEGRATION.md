@@ -13,10 +13,10 @@ This branch merges **existing** frontend code and backend-db work while preservi
 
 Backend (PowerShell in `backend/`):
 1. `npm.cmd ci`
-2. Set a local, ignored `.env` with `DATABASE_URL` for **localhost/unicore_dev**, and a JWT secret of at least 32 bytes; do not commit secrets.
-3. Add synthetic `UNICORE_EVAL_EMAIL`, `UNICORE_EVAL_PASSWORD` (>=12 chars), and optionally `UNICORE_EVAL_ROLE=ASSET_MANAGER` and `UNICORE_EVAL_ORGANIZATION` to this ignored `.env`.
-4. `npx.cmd prisma generate`; `npx.cmd prisma migrate status`. Ask Member 3 before changing live DB migration state.
-5. `npm.cmd run eval:seed` (creates synthetic account only if absent).
+2. Set a local, ignored `.env` with `DATABASE_URL` for **localhost/unicore_dev** or (if that is unavailable) **localhost/unicore_test**, with the real PostgreSQL username/password and `?schema=public`. A valid JWT secret must be at least 32 bytes; do not commit secrets. `DB_USER` is the user's actual PostgreSQL username, not a placeholder.
+3. Add synthetic `UNICORE_EVAL_EMAIL`, `UNICORE_EVAL_PASSWORD` (>=12 chars), and optionally `UNICORE_EVAL_ROLE=ASSET_MANAGER` and `UNICORE_EVAL_ORGANIZATION` to this ignored `.env`. If (and only if) using `unicore_test`, add `UNICORE_EVAL_ALLOW_TEST_DB=YES` as explicit consent to create a synthetic evaluation user in the test database. Do not run other DB integration suites against demo records you need to keep.
+4. Run `npx.cmd prisma generate`; `npx.cmd prisma migrate status`. If P1000 occurs, use psql/pgAdmin to check credentials first; the seed script cannot resolve P1000. Ask Member 3 before changing migration state. `DATABASE_URL` set in the current terminal overrides `.env`; clear it with `set DATABASE_URL=` in CMD if outdated.
+5. `npm.cmd run eval:seed` (creates a synthetic account only if absent, within the explicitly allowed local database).
 6. `npm.cmd start` (terminal A).
 7. `npm.cmd run eval:smoke` (terminal B): health, login, /me, logout, revoked JWT rejection.
 
