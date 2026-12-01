@@ -1,0 +1,38 @@
+name: UniCore Asset Workflow Checks
+on:
+  pull_request:
+  push:
+    branches:
+      - feature/mid-eval-live-assets-20261202
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql://ci_user:ci_password@127.0.0.1:5432/unicore_test?schema=public
+      JWT_SECRET: ci_dummy_key_for_schema_and_unit_tests_1234567890
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npx prisma validate
+      - run: npx prisma generate
+      - run: npm test
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
