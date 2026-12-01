@@ -1,0 +1,524 @@
+/* Native React booking & maintenance pages. Scoped to phase-3 preview workflows. */
+.uc-wf-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 8px 0 20px;
+}
+.uc-wf-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 5px;
+  background: var(--cardS);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.uc-wf-tabs button {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.uc-wf-tabs button.active {
+  color: var(--btnx);
+  background: var(--btn);
+}
+.uc-wf-search {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 750;
+}
+.uc-wf-search input {
+  background: var(--cardS);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 13px;
+  outline-offset: 3px;
+  min-width: 0;
+}
+.uc-wf-table {
+  width: 100%;
+  min-width: 690px;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.uc-wf-table thead {
+  background: color-mix(in srgb, var(--cardS) 83%, transparent);
+}
+.uc-wf-table th {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--mut);
+  text-align: left;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.uc-wf-table td {
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.uc-wf-table tr:last-child td {
+  border-bottom: 0;
+}
+.uc-wf-table td:first-child strong {
+  font-weight: 800;
+}
+.uc-wf-table td small,
+.uc-wf-resource small {
+  display: block;
+  font-size: 11px;
+  color: var(--mut);
+  margin-top: 5px;
+}
+.uc-wf-resource strong {
+  font-size: 13px;
+}
+.uc-wf-table .uc-action {
+  padding: 8px 13px;
+  min-height: 34px;
+}
+.uc-wf-footnote {
+  margin: 13px 3px;
+  color: var(--mut);
+  font-size: 11px;
+}
+.uc-wf-booking-panels {
+  grid-template-columns: 1.1fr 1fr;
+}
+.uc-wf-booking-panels > .uc-panel {
+  min-width: 0;
+}
+.uc-wf-form {
+  display: grid;
+  gap: 17px;
+  margin-top: 22px;
+}
+.uc-wf-form label,
+.uc-wf-review-note {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+.uc-wf-form input,
+.uc-wf-form select,
+.uc-wf-form textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--cardS);
+  color: var(--ink);
+  font:
+    500 14px/1.5 "Instrument Sans",
+    sans-serif;
+  outline-offset: 3px;
+}
+.uc-wf-form textarea {
+  resize: vertical;
+}
+.uc-wf-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.uc-wf-form-grid label {
+  min-width: 0;
+}
+.uc-wf-form .uc-action {
+  justify-self: start;
+}
+.uc-wf-demo-pill {
+  padding: 7px 9px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: color-mix(in srgb, var(--sky) 9%, var(--cardS));
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  color: var(--mut);
+}
+.uc-wf-error {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  background: color-mix(in srgb, var(--bad) 11%, var(--cardS));
+  border: 1px solid color-mix(in srgb, var(--bad) 34%, var(--line));
+  padding: 13px 14px;
+  border-radius: 12px;
+  color: var(--bad);
+  font-size: 12px;
+  font-weight: 700;
+}
+.uc-wf-error svg {
+  flex: none;
+}
+.uc-wf-summary {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--sky) 5%, var(--cardS));
+  font-size: 12px;
+}
+.uc-wf-summary strong {
+  font-weight: 800;
+}
+.uc-wf-summary > span {
+  color: var(--mut);
+}
+.uc-wf-summary .uc-wf-available {
+  color: var(--ok);
+}
+.uc-wf-summary .uc-wf-unavailable {
+  color: var(--bad);
+}
+.uc-clock-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 20% 20%, #0ea5e914, transparent 65%),
+    radial-gradient(circle at 80% 80%, #ff2e9314, transparent 68%), var(--cardS);
+  padding: 16px;
+  gap: 6px;
+}
+.uc-clock-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+.uc-clock-top strong {
+  font:
+    800 24px "Bricolage Grotesque",
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.uc-booking-clock {
+  max-width: 280px;
+  width: min(100%, 280px);
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.uc-booking-clock:active {
+  cursor: grabbing;
+}
+.uc-clock-box > .uc-muted {
+  text-align: center;
+  margin: 2px 0 8px;
+}
+.uc-wf-slots-title {
+  margin-top: 20px;
+}
+.uc-wf-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.uc-wf-slot {
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--cardS);
+  border-radius: 10px;
+  padding: 10px 3px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.uc-wf-slot strong {
+  font-size: 12px;
+}
+.uc-wf-slot small {
+  font-size: 9px;
+  color: var(--mut);
+}
+.uc-wf-slot.is-booked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--bad) 8%, var(--cardS));
+}
+.uc-wf-slot.is-selected {
+  outline: 2px solid var(--pink);
+  outline-offset: 1px;
+}
+.uc-wf-card-stack {
+  display: grid;
+  gap: 16px;
+}
+.uc-wf-review > p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.uc-wf-review .uc-flex-actions {
+  margin-top: 15px;
+}
+.uc-wf-review-note {
+  margin: 20px 0;
+}
+.uc-wf-review-note textarea {
+  font:
+    500 13px/1.5 "Instrument Sans",
+    sans-serif;
+  color: var(--ink);
+  background: var(--cardS);
+  border: 1px solid var(--line);
+  padding: 11px;
+  border-radius: 12px;
+  width: 100%;
+  resize: vertical;
+}
+.uc-wf-severity {
+  padding: 6px 12px;
+  display: inline-flex;
+  font-size: 11px;
+  text-transform: capitalize;
+  font-weight: 750;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.uc-wf-low {
+  color: var(--mut);
+}
+.uc-wf-medium {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 65%, var(--line));
+}
+.uc-wf-high {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 60%, var(--line));
+}
+.uc-wf-hint {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--mut);
+  background: color-mix(in srgb, var(--sky) 7%, var(--cardS));
+  border-radius: 13px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  margin: 20px 0;
+}
+.uc-wf-progress {
+  margin-bottom: 20px;
+}
+.uc-wf-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 12px 0 0;
+  margin: 0;
+}
+.uc-wf-rail li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  min-width: 0;
+  opacity: 0.48;
+}
+.uc-wf-rail li.done {
+  opacity: 1;
+}
+.uc-wf-rail li span {
+  border: 1px solid var(--line);
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 800;
+  background: var(--cardS);
+}
+.uc-wf-rail li.done span {
+  background: var(--btn);
+  color: var(--btnx);
+}
+.uc-wf-rail li small {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.uc-wf-subheading {
+  font-size: 17px;
+  margin: 25px 0 12px;
+}
+.uc-wf-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.uc-wf-history li {
+  position: relative;
+  padding: 10px 10px 16px 28px;
+  border-left: 1px solid var(--line);
+  margin-left: 9px;
+}
+.uc-wf-history li:before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: -6px;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--sky);
+  border: 2px solid var(--cardS);
+}
+.uc-wf-history li strong {
+  font-size: 12px;
+  display: block;
+}
+.uc-wf-history li small {
+  font-size: 11px;
+  color: var(--mut);
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.uc-wf-toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 80;
+  max-width: 420px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--cardS);
+  color: var(--ink);
+  box-shadow: 0 16px 55px #081b3044;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.uc-wf-toast button {
+  border: 0;
+  color: var(--mut);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 800;
+  padding: 4px;
+}
+.uc-wf-role label {
+  display: grid;
+  gap: 5px;
+  margin: 14px 0 10px;
+  color: var(--mut);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.uc-wf-role select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--cardS);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font:
+    700 11px "Instrument Sans",
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.uc-wf-role button {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--mut);
+  border-radius: 9px;
+  cursor: pointer;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+.uc-wf-status-note {
+  color: var(--mut);
+  font-size: 11px;
+  margin: 4px 0;
+}
+.uc-state-approved {
+  background: color-mix(in srgb, var(--ok) 12%, var(--cardS));
+  color: var(--ok);
+}
+.uc-state-pending,
+.uc-state-assigned {
+  background: color-mix(in srgb, var(--warn) 12%, var(--cardS));
+  color: var(--warn);
+}
+.uc-state-rejected,
+.uc-state-cancelled {
+  background: color-mix(in srgb, var(--bad) 10%, var(--cardS));
+  color: var(--bad);
+}
+@media (max-width: 1200px) {
+  .uc-wf-booking-panels {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .uc-wf-slot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .uc-wf-rail {
+    gap: 3px;
+  }
+  .uc-wf-rail li small {
+    font-size: 8px;
+  }
+  .uc-wf-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .uc-wf-toast {
+    inset: auto 12px 86px 12px;
+    max-width: none;
+  }
+  .uc-wf-tabs button {
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uc-wf-tabs button {
+    transition: none;
+  }
+}

@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node index.js",
     "test": "node --test",
-    "test:db": "node --test tests/user.repository.integration.js tests/authProfile.repository.integration.js tests/login.database.integration.js tests/revokedToken.repository.integration.js"
+    "test:db": "node --test tests/user.repository.integration.js tests/authProfile.repository.integration.js tests/login.database.integration.js tests/revokedToken.repository.integration.js",
+    "eval:seed": "node scripts/seedEvaluationAuth.js",
+    "eval:smoke": "node scripts/smokeAuth.js"
   },
   "keywords": [],
   "author": "",

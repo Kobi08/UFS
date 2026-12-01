@@ -1,0 +1,319 @@
+/* Faithful visual migration of the premium prototype's login hero and 3D card.
+   API form submission remains real; the back face describes features, not fake signup. */
+@property --uc-border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.uc-login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 72px);
+  padding: 96px clamp(22px, 6vw, 110px) 56px;
+  max-width: 1700px;
+  margin: auto;
+  color: var(--ink);
+}
+.uc-login-hero {
+  max-width: 690px;
+}
+.uc-login-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  color: var(--mut);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.uc-login-spark {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: conic-gradient(var(--sky), var(--pink), var(--sky));
+}
+.uc-login-hero h1 {
+  margin: 20px 0 22px;
+  max-width: 12ch;
+  font:
+    800 clamp(44px, 5.5vw, 80px)/0.98 "Bricolage Grotesque",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+.uc-login-copy {
+  max-width: 45ch;
+  color: var(--mut);
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.8;
+}
+.uc-login-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 36px;
+}
+.uc-login-facts div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 140px;
+  padding: 15px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  backdrop-filter: blur(18px);
+}
+.uc-login-facts strong {
+  font:
+    800 32px/1 "Bricolage Grotesque",
+    sans-serif;
+}
+.uc-login-facts span {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--mut);
+}
+.uc-login-scene {
+  perspective: 1400px;
+  width: 100%;
+  max-width: 440px;
+  justify-self: end;
+}
+.uc-login-tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  transform-style: preserve-3d;
+}
+.uc-login-flip {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.uc-login-flip.is-flipped {
+  transform: rotateY(180deg);
+}
+.uc-login-face {
+  grid-area: 1/1;
+  padding: clamp(23px, 3vw, 37px);
+  background: var(--card);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 28px 75px -23px rgba(10, 40, 90, 0.38);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  position: relative;
+  transition: visibility 0s 0.45s;
+}
+.uc-login-flip:not(.is-flipped) .uc-login-back,
+.uc-login-flip.is-flipped .uc-login-front {
+  visibility: hidden;
+}
+.uc-login-back {
+  transform: rotateY(180deg);
+}
+.uc-login-face::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 25px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--uc-border-angle),
+    transparent 0 70%,
+    var(--pink),
+    var(--sky) 90%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: uc-border-spin 5s linear infinite;
+  pointer-events: none;
+}
+@keyframes uc-border-spin {
+  to {
+    --uc-border-angle: 360deg;
+  }
+}
+.uc-login-face-heading h2,
+.uc-login-back h2 {
+  font:
+    700 clamp(25px, 2.7vw, 31px)/1.13 "Bricolage Grotesque",
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin: 9px 0;
+  color: var(--ink);
+}
+.uc-login-face-heading p,
+.uc-login-back p {
+  color: var(--mut);
+  line-height: 1.65;
+  font-size: 13px;
+  margin: 0 0 22px;
+}
+.uc-login-face form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.uc-login-face label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 7px;
+}
+.uc-login-face input {
+  width: 100%;
+  height: 45px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cardS) 75%, transparent);
+  color: var(--ink);
+}
+.uc-login-face input::placeholder {
+  color: var(--mut);
+  opacity: 0.73;
+}
+.uc-login-face input:focus {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.uc-login-password-wrap {
+  position: relative;
+}
+.uc-login-password-wrap input {
+  padding-right: 80px;
+}
+.uc-login-show {
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+  background: transparent;
+  font-size: 12px;
+  color: var(--mut);
+}
+.uc-login-show:hover {
+  background: var(--cardS);
+}
+.uc-login-submit {
+  margin-top: 17px;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--btn);
+  color: var(--btnx);
+  font-weight: 700;
+  box-shadow: 0 8px 24px -8px var(--pink);
+  transition:
+    transform 0.2s,
+    box-shadow 0.3s;
+}
+.uc-login-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -8px var(--pink);
+}
+.uc-login-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.uc-login-error,
+.uc-login-success {
+  margin: 7px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.uc-login-error {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 11%, var(--cardS));
+}
+.uc-login-success {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 11%, var(--cardS));
+}
+.uc-login-bottom-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--mut);
+  margin: 16px 0 5px;
+}
+.uc-login-text-button {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 7px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  color: var(--ink);
+  font-size: 12px;
+}
+.uc-login-feature-list {
+  display: grid;
+  gap: 14px;
+  margin: 30px 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .uc-login-page {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 96px 25px 50px;
+  }
+  .uc-login-hero {
+    max-width: 680px;
+  }
+  .uc-login-hero h1 {
+    font-size: clamp(38px, 8vw, 65px);
+  }
+  .uc-login-scene {
+    max-width: 480px;
+    justify-self: center;
+  }
+}
+@media (max-width: 600px) {
+  .uc-login-page {
+    padding: 90px 18px 55px;
+    gap: 25px;
+  }
+  .uc-login-hero h1 {
+    font-size: 43px;
+  }
+  .uc-login-copy {
+    font-size: 13px;
+  }
+  .uc-login-facts {
+    margin-top: 20px;
+  }
+  .uc-login-facts div {
+    min-width: 130px;
+    padding: 12px;
+  }
+  .uc-login-facts strong {
+    font-size: 25px;
+  }
+  .uc-login-face {
+    padding: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uc-login-tilt,
+  .uc-login-flip {
+    transition: none;
+  }
+}
