@@ -12,11 +12,23 @@ async function main() {
     const databaseUrl = process.env.DATABASE_URL;
     if (!databaseUrl) throw new Error("Configure DATABASE_URL in backend/.env.");
     const db = new URL(databaseUrl);
+    const isLocal = ["localhost", "127.0.0.1"].includes(db.hostname);
+    const isDev = db.pathname === "/unicore_dev";
+    const isOptedInTest = db.pathname === "/unicore_test" &&
+        process.env.UNICORE_EVAL_ALLOW_TEST_DB === "YES";
+
+    // Never seed a remote database, production, or an unapproved database name.
+    // unicore_test is allowed only when explicitly opted in for evaluation.
     if (process.env.NODE_ENV === "production" ||
-        !["localhost","127.0.0.1"].includes(db.hostname) ||
-        db.pathname !== "/unicore_dev") {
-        throw new Error("Evaluation seed is limited to local unicore_dev.");
+        !isLocal || db.searchParams.get("schema") !== "public" ||
+        !(isDev || isOptedInTest)) {
+        throw new Error(
+            "Seed is limited to local unicore_dev, or local unicore_test " +
+            "with UNICORE_EVAL_ALLOW_TEST_DB=YES (schema=public)."
+        );
     }
+    console.log("Evaluation seed target:", db.pathname.slice(1),
+        "on", db.hostname, "(schema=public)");
     if (!email || !/^\S+@\S+\.\S+$/.test(email))
         throw new Error("Configure a synthetic UNICORE_EVAL_EMAIL.");
     if (!password || password.length < 12)
