@@ -1,0 +1,129 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import argon2 from "argon2";
+import request from "supertest";
+import { app } from "../app.js";
+import { prisma } from "../database/prisma.js";
+
+// This integration file is intentionally excluded from default npm test.
+// Run only against the disposable local/CI unicore_test database.
+const url = new URL(process.env.DATABASE_URL || "postgresql://none@none/invalid");
+if (!["localhost", "127.0.0.1"].includes(url.hostname) ||
+    url.pathname !== "/unicore_test" ||
+    url.searchParams.get("schema") !== "public") {
+    throw new Error("Asset DB integration tests require local unicore_test (schema=public).");
+}
+
+test("PostgreSQL-backed asset workflow and tenant isolation", async () => {
+    const suffix = randomUUID();
+    const password = "Integration-Strong-" + suffix;
+    const passwordHash = await argon2.hash(password);
+    const created = { assets: [], categories: [], locations: [], users: [], orgs: [] };
+    try {
+        const orgA = await prisma.organization.create({
+            data: { name: "Asset test A " + suffix, type: "UNIVERSITY" }
+        });
+        const orgB = await prisma.organization.create({
+            data: { name: "Asset test B " + suffix, type: "UNIVERSITY" }
+        });
+        created.orgs.push(orgA.id, orgB.id);
+        async function user(orgId, role, label) {
+            const record = await prisma.user.create({
+                data: {
+                    organizationId: orgId, role, status: "ACTIVE",
+                    name: label,
+                    email: "asset-" + label + "-" + suffix + "@example.invalid",
+                    passwordHash
+                }
+            });
+            created.users.push(record.id);
+            return record;
+        }
+        const manager = await user(orgA.id, "ASSET_MANAGER", "manager");
+        const standard = await user(orgA.id, "STANDARD_USER", "standard");
+        const outsider = await user(orgB.id, "ASSET_MANAGER", "outsider");
+        async function token(u) {
+            const r = await request(app)
+                .post("/api/v1/auth/login")
+                .send({ email: u.email, password }).expect(200);
+            return r.body.data.accessToken;
+        }
+        const managerToken = await token(manager);
+        const standardToken = await token(standard);
+        const outsiderToken = await token(outsider);
+        const catA = await prisma.assetCategory.create({
+            data: { organizationId: orgA.id, name: "Measurement" }
+        });
+        const catB = await prisma.assetCategory.create({
+            data: { organizationId: orgB.id, name: "Other" }
+        });
+        created.categories.push(catA.id, catB.id);
+        const locA = await prisma.location.create({
+            data: { organizationId: orgA.id, name: "Lab A" }
+        });
+        const locB = await prisma.location.create({
+            data: { organizationId: orgB.id, name: "Lab B" }
+        });
+        created.locations.push(locA.id, locB.id);
+
+        const bearer = t => ({ Authorization: "Bearer " + t });
+        const options = await request(app).get("/api/v1/assets/options")
+            .set(bearer(managerToken)).expect(200);
+        assert.equal(options.body.data.categories.length, 1);
+        assert.equal(options.body.data.locations.length, 1);
+
+        const payload = {
+            assetCode: "SCOPE-" + suffix.slice(0, 8),
+            name: "Scope test equipment", categoryId: catA.id,
+            locationId: locA.id, operationalStatus: "OPERATIONAL"
+        };
+        const post = await request(app).post("/api/v1/assets")
+            .set(bearer(managerToken)).send(payload).expect(201);
+        const id = post.body.data.id;
+        assert.ok(id);
+        created.assets.push(id);
+
+        const details = await request(app).get("/api/v1/assets/" + id)
+            .set(bearer(managerToken)).expect(200);
+        assert.equal(details.body.data.category.name, "Measurement");
+
+        const listing = await request(app).get("/api/v1/assets?search=" + payload.assetCode)
+            .set(bearer(managerToken)).expect(200);
+        assert.equal(listing.body.data.length, 1);
+        assert.equal(listing.body.meta.total, 1);
+
+        const dup = await request(app).post("/api/v1/assets")
+            .set(bearer(managerToken)).send(payload).expect(409);
+        assert.equal(dup.body.error.code, "ASSET_CODE_CONFLICT");
+
+        const foreignCategory = await request(app).post("/api/v1/assets")
+            .set(bearer(managerToken))
+            .send({ ...payload, assetCode: "OTHER-ONE", categoryId: catB.id })
+            .expect(400);
+        assert.equal(foreignCategory.body.error.code, "INVALID_CATEGORY");
+
+        const forbidden = await request(app).post("/api/v1/assets")
+            .set(bearer(standardToken))
+            .send({ ...payload, assetCode: "OTHER-TWO" }).expect(403);
+        assert.equal(forbidden.body.error.code, "FORBIDDEN");
+
+        await request(app).get("/api/v1/assets/" + id)
+            .set(bearer(outsiderToken)).expect(404);
+        const otherListing = await request(app).get("/api/v1/assets")
+            .set(bearer(outsiderToken)).expect(200);
+        assert.equal(otherListing.body.data.length, 0);
+
+        const blockedOrgQuery = await request(app)
+            .get("/api/v1/assets?organizationId=" + orgB.id)
+            .set(bearer(managerToken)).expect(400);
+        assert.equal(blockedOrgQuery.body.error.code, "VALIDATION_ERROR");
+    } finally {
+        await prisma.asset.deleteMany({ where: { id: { in: created.assets } } });
+        await prisma.assetCategory.deleteMany({ where: { id: { in: created.categories } } });
+        await prisma.location.deleteMany({ where: { id: { in: created.locations } } });
+        await prisma.user.deleteMany({ where: { id: { in: created.users } } });
+        await prisma.organization.deleteMany({ where: { id: { in: created.orgs } } });
+        await prisma.$disconnect();
+    }
+});
