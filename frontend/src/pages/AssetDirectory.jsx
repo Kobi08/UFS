@@ -1,5 +1,9 @@
 import { useWorkspace, canManage } from "../demo/WorkspaceState.js";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { isDemo } from "../app/config.js";
+import { useAuth } from "../contexts/AuthContext.js";
+import { useRequest } from "../hooks/useRequest.js";
+import { fetchAssets, fetchAssetOptions } from "../services/assetsApi.js";
 import { Link } from "react-router";
 import { titleCase } from "../utils/format.js";
 import UiIcon from "../components/UiIcon.jsx";
@@ -10,6 +14,7 @@ import {
   EmptyState,
   AssetArtwork,
 } from "../components/PremiumUI.jsx";
+import { ErrorNotice, Loading } from "../components/States.jsx";
 import "./AssetDirectory.css";
 
 function AssetCard({ asset, index, stack }) {
@@ -39,6 +44,7 @@ function AssetCard({ asset, index, stack }) {
           >
             View asset <UiIcon name="arrow" size={16} />
           </Link>
+          {isDemo && (
           <Link
             className={
               "uc-action uc-action-primary" +
@@ -60,6 +66,7 @@ function AssetCard({ asset, index, stack }) {
           >
             Book a time
           </Link>
+          )}
         </div>
       </div>
     </article>
@@ -67,6 +74,7 @@ function AssetCard({ asset, index, stack }) {
 }
 export default function AssetDirectory() {
   const { assets: demoAssets, role } = useWorkspace();
+  const { request } = useAuth();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
@@ -74,30 +82,69 @@ export default function AssetDirectory() {
   const [view, setView] = useState("grid");
   const [limit, setLimit] = useState(6);
   const [page, setPage] = useState(1);
+  // Live reads use the same presentation, filter controls and card layout as
+  // the original UniCore directory. Demo mode never calls real API endpoints.
+  const [remoteSearch, setRemoteSearch] = useState("");
+  useEffect(() => {
+    if (isDemo) return undefined;
+    const timer = setTimeout(() => setRemoteSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+  const listLoader = useCallback(
+    (signal) => isDemo
+      ? Promise.resolve(null)
+      : fetchAssets(request, {
+          page, limit, search: remoteSearch, status,
+          categoryId: category, locationId: location, signal
+        }),
+    [request, page, limit, remoteSearch, status, category, location],
+  );
+  const optionsLoader = useCallback(
+    (signal) => isDemo ? Promise.resolve(null) : fetchAssetOptions(request, signal),
+    [request],
+  );
+  const { data: pageData, error, loading, slow, retry } = useRequest(listLoader);
+  const { data: options, error: optionsError, retry: retryOptions } = useRequest(optionsLoader);
+  const liveAssets = useMemo(
+    () => (pageData?.data || []).map((asset) => ({
+      ...asset,
+      category: asset.category?.name || "Uncategorized",
+      location: asset.location?.name || "Unassigned",
+    })),
+    [pageData],
+  );
   const categories = useMemo(
-    () => [...new Set(demoAssets.map((a) => a.category))].sort(),
-    [demoAssets],
+    () => isDemo
+      ? [...new Set(demoAssets.map((a) => a.category))].sort()
+      : (options?.categories || []),
+    [demoAssets, options],
   );
   const locations = useMemo(
-    () => [...new Set(demoAssets.map((a) => a.location))].sort(),
-    [demoAssets],
+    () => isDemo
+      ? [...new Set(demoAssets.map((a) => a.location))].sort()
+      : (options?.locations || []),
+    [demoAssets, options],
   );
   const filtered = useMemo(
-    () =>
-      demoAssets.filter(
-        (a) =>
+    () => isDemo
+      ? demoAssets.filter((a) =>
           (a.name + " " + a.assetCode)
-            .toLowerCase()
-            .includes(search.trim().toLowerCase()) &&
+            .toLowerCase().includes(search.trim().toLowerCase()) &&
           (!status || a.operationalStatus === status) &&
           (!category || a.category === category) &&
-          (!location || a.location === location),
-      ),
-    [demoAssets, search, status, category, location],
+          (!location || a.location === location)
+        )
+      : liveAssets,
+    [demoAssets, liveAssets, search, status, category, location],
   );
-  const pages = Math.max(1, Math.ceil(filtered.length / limit));
+  const total = isDemo ? filtered.length : (pageData?.meta?.total ?? 0);
+  const pages = Math.max(1, isDemo
+    ? Math.ceil(filtered.length / limit)
+    : (pageData?.meta?.totalPages ?? 1));
   const safePage = Math.min(page, pages);
-  const visible = filtered.slice((safePage - 1) * limit, safePage * limit);
+  const visible = isDemo
+    ? filtered.slice((safePage - 1) * limit, safePage * limit)
+    : filtered;
   const hasFilters = Boolean(search || status || category || location);
   function resetFilters() {
     setSearch("");
@@ -110,7 +157,9 @@ export default function AssetDirectory() {
     <main className="uc-main-page uc-directory-page">
       <PageHeader
         title="A place for every resource."
-        subtitle="Discover, book and care for the equipment your team relies on."
+        subtitle={isDemo
+          ? "Discover, book and care for the equipment your team relies on."
+          : "Discover and manage the equipment your team relies on."}
         action={
           canManage(role) ? (
             <Link className="uc-action uc-action-primary" to="/assets/new">
@@ -164,7 +213,10 @@ export default function AssetDirectory() {
           >
             <option value="">All categories</option>
             {categories.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={typeof c === "string" ? c : c.id}
+                value={typeof c === "string" ? c : c.id}>
+                {typeof c === "string" ? c : c.name}
+              </option>
             ))}
           </select>
         </label>
@@ -179,7 +231,10 @@ export default function AssetDirectory() {
           >
             <option value="">All locations</option>
             {locations.map((l) => (
-              <option key={l}>{l}</option>
+              <option key={typeof l === "string" ? l : l.id}
+                value={typeof l === "string" ? l : l.id}>
+                {typeof l === "string" ? l : l.name}
+              </option>
             ))}
           </select>
         </label>
@@ -209,7 +264,14 @@ export default function AssetDirectory() {
           Clear filters ×
         </button>
       )}
-      {visible.length === 0 ? (
+      {!isDemo && optionsError && (
+        <ErrorNotice error={optionsError} retry={retryOptions} />
+      )}
+      {!isDemo && loading ? (
+        <Loading slow={slow} />
+      ) : !isDemo && error ? (
+        <ErrorNotice error={error} retry={retry} />
+      ) : visible.length === 0 ? (
         <EmptyState
           title={
             hasFilters ? "No resources found" : "No resources registered yet"
@@ -288,10 +350,10 @@ export default function AssetDirectory() {
       )}
       <footer className="uc-directory-footer">
         <span>
-          {filtered.length
-            ? `${(safePage - 1) * limit + 1}–${Math.min(safePage * limit, filtered.length)} of ${filtered.length}`
+          {total
+            ? \`\${(safePage - 1) * limit + 1}–\${Math.min(safePage * limit, total)} of \${total}\`
             : "0"}{" "}
-          resources · Demo data
+          resources · {isDemo ? "Demo data" : "Live PostgreSQL data"}
         </span>
         <div className="uc-pager">
           <label>

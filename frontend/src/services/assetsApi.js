@@ -1,6 +1,6 @@
 /** Live asset API: every request uses the authenticated client's Bearer token. */
 export async function fetchAssets(
-  request, { page = 1, limit = 10, search = "", status = "", signal } = {},
+  request, { page = 1, limit = 10, search = "", status = "", categoryId = "", locationId = "", signal } = {},
 ) {
   const query = new URLSearchParams({
     page: String(page),
@@ -8,6 +8,8 @@ export async function fetchAssets(
   });
   if (search.trim()) query.set("search", search.trim());
   if (status) query.set("status", status);
+  if (categoryId) query.set("categoryId", categoryId);
+  if (locationId) query.set("locationId", locationId);
   const result = await request("/api/v1/assets?" + query.toString(), { signal });
   if (!Array.isArray(result?.data) || !result.meta)
     throw Error("Unexpected asset API response.");

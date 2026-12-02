@@ -3,7 +3,7 @@ import { Navigate, Routes, Route } from "react-router";
 import { isDemo } from "./config.js";
 import { useWorkspace } from "../demo/WorkspaceState.js";
 import { Unavailable, Loading, StatusPage } from "../components/States.jsx";
-import { LiveDashboard, LiveAssets } from "../pages/LivePages.jsx";
+import { LiveDashboard } from "../pages/LivePages.jsx";
 import { LiveAssetForm, LiveAssetDetails } from "../pages/LiveAssetWorkflow.jsx";
 const load = (path, name = "default") =>
   lazy(() => path().then((module) => ({ default: module[name] })));
@@ -82,7 +82,7 @@ export default function AppRoutes() {
           path="/dashboard"
           element={isDemo ? <Dashboard /> : <LiveDashboard />}
         />
-        <Route path="/assets" element={isDemo ? <Assets /> : <LiveAssets />} />
+        <Route path="/assets" element={<Assets />} />
         <Route
           path="/assets/new"
           element={
