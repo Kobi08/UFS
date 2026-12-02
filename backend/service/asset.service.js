@@ -269,6 +269,76 @@ async function createAsset({ auth, data }) {
         };
     }
 
+    function requireAssetEditor(auth) {
+        if (!auth?.userId || !auth?.organizationId) {
+            throw new ApiError(401, "AUTHENTICATION_REQUIRED", "Authentication is required.");
+        }
+        if (!hasPermission(auth.role, PERMISSIONS.EDIT_ASSETS)) {
+            throw new ApiError(403, "FORBIDDEN", "You do not have permission to edit assets.");
+        }
+    }
+
+    async function updateAsset({ auth, assetId, data }) {
+        requireAssetEditor(auth);
+        // Never reveal an asset from another organization; both reads and writes are scoped.
+        await getAssetById({ auth, assetId });
+        const organizationId = auth.organizationId;
+        if (data.categoryId !== undefined) {
+            const category = await categoryRepository.findByIdInOrganization({
+                id: data.categoryId, organizationId
+            });
+            if (!category) {
+                throw new ApiError(400, "INVALID_CATEGORY", "Invalid asset category.");
+            }
+        }
+        if (data.locationId !== undefined) {
+            const location = await locationRepository.findByIdInOrganization({
+                id: data.locationId, organizationId
+            });
+            if (!location) {
+                throw new ApiError(400, "INVALID_LOCATION", "Invalid asset location.");
+            }
+        }
+        try {
+            const asset = await assetRepository.updateDetails({
+                id: assetId, organizationId, data
+            });
+            if (!asset) {
+                throw new ApiError(404, "ASSET_NOT_FOUND", "Asset not found.");
+            }
+            return asset;
+        } catch (error) {
+            if (error instanceof DuplicateAssetCodeError) {
+                throw new ApiError(409, "ASSET_CODE_CONFLICT",
+                    "Asset code already exists in this organization.");
+            }
+            throw error;
+        }
+    }
+
+    async function updateAssetStatus({ auth, assetId, operationalStatus }) {
+        requireAssetEditor(auth);
+        const current = await getAssetById({ auth, assetId });
+        // API contract: RETIRED means permanently withdrawn, not deleted.
+        if (current.operationalStatus === "RETIRED" &&
+            operationalStatus !== "RETIRED") {
+            throw new ApiError(409, "ASSET_RETIRED",
+                "A retired asset cannot be returned to service.");
+        }
+        if (current.operationalStatus === operationalStatus) return current;
+        const asset = await assetRepository.updateOperationalStatus({
+            id: assetId,
+            organizationId: auth.organizationId,
+            expectedStatus: current.operationalStatus,
+            operationalStatus
+        });
+        if (!asset) {
+            throw new ApiError(409, "ASSET_STATUS_CONFLICT",
+                "Asset status changed. Refresh the page and try again.");
+        }
+        return asset;
+    }
+
     return { listAssets, createAsset, getAssetById, listAssetOptions,
-        replaceAssetImage, readAssetImage };
+        replaceAssetImage, readAssetImage, updateAsset, updateAssetStatus };
 }

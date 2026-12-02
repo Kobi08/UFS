@@ -8,7 +8,8 @@ export const ROLES = Object.freeze({
 
 export const PERMISSIONS = Object.freeze({
     VIEW_ASSETS: "assets:view",
-    CREATE_ASSETS: "assets:create"
+    CREATE_ASSETS: "assets:create",
+    EDIT_ASSETS: "assets:edit"
 });
 
 const rolePermissions = {
@@ -26,12 +27,14 @@ const rolePermissions = {
 
     [ROLES.ASSET_MANAGER]: [
         PERMISSIONS.VIEW_ASSETS,
-        PERMISSIONS.CREATE_ASSETS
+        PERMISSIONS.CREATE_ASSETS,
+        PERMISSIONS.EDIT_ASSETS
     ],
 
     [ROLES.ADMINISTRATOR]: [
         PERMISSIONS.VIEW_ASSETS,
-        PERMISSIONS.CREATE_ASSETS
+        PERMISSIONS.CREATE_ASSETS,
+        PERMISSIONS.EDIT_ASSETS
     ]
 };
 
