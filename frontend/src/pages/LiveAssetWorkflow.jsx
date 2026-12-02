@@ -7,9 +7,9 @@ import {
   createAsset, fetchAssetById, fetchAssetOptions
 } from "../services/assetsApi.js";
 import {
-  PageHeader, PreviewNotice, StatusBadge, AssetArtwork
+  PageHeader, PreviewNotice, StatusBadge, AssetArtwork, EmptyState
 } from "../components/PremiumUI.jsx";
-import { Loading, ErrorNotice, EmptyState } from "../components/States.jsx";
+import { Loading, ErrorNotice } from "../components/States.jsx";
 import "./Workflows.css";
 import "./AssetDirectory.css";
 
