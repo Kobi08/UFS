@@ -1,0 +1,103 @@
+/* UniCore QR identification: existing premium tokens + action classes. */
+.uc-qr-panel { max-width: 880px; }
+.uc-qr-panel h3 { margin: 6px 0 9px; }
+.uc-qr-print-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px auto 20px;
+  padding: 22px 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--cardS);
+  color: var(--ink);
+  text-align: center;
+}
+.uc-qr-label-heading {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--mut);
+}
+.uc-qr-code-frame {
+  padding: 12px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1px solid #e4e9f1;
+}
+.uc-qr-code-frame svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.uc-qr-print-sheet strong {
+  max-width: 320px;
+  font: 800 20px "Bricolage Grotesque", "Instrument Sans", sans-serif;
+  overflow-wrap: anywhere;
+}
+.uc-qr-print-sheet span, .uc-qr-print-sheet small { color: var(--mut); }
+.uc-qr-only-screen { display: grid; gap: 11px; }
+.uc-qr-origin-label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.uc-qr-origin-label input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--cardS);
+  color: var(--ink);
+  padding: 12px 14px;
+  font: 500 13px "Instrument Sans", sans-serif;
+}
+.uc-qr-url {
+  color: var(--sky);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.uc-qr-warning {
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line));
+  background: color-mix(in srgb, var(--bad) 8%, var(--cardS));
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12px;
+}
+.uc-qr-public-page { max-width: 840px; margin-inline: auto; }
+.uc-qr-public-info {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.uc-qr-public-info h2 {
+  font: 800 30px "Bricolage Grotesque", sans-serif;
+  margin: 0;
+}
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body * { visibility: hidden !important; }
+  .uc-qr-print-sheet, .uc-qr-print-sheet * { visibility: visible !important; }
+  .uc-qr-print-sheet {
+    position: fixed !important;
+    top: 0; left: 0;
+    margin: 0 !important;
+    padding: 20px !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #061526 !important;
+    background: #fff !important;
+    width: 100mm;
+    break-inside: avoid;
+  }
+  .uc-qr-print-sheet span, .uc-qr-print-sheet small,
+  .uc-qr-label-heading { color: #425268 !important; }
+}
