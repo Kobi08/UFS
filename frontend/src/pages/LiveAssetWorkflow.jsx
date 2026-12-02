@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../contexts/AuthContext.js";
 import { useRequest } from "../hooks/useRequest.js";
 import { Field } from "../components/FormFields.jsx";
 import {
-  createAsset, fetchAssetById, fetchAssetOptions
+  createAsset, fetchAssetById, fetchAssetOptions,
+  uploadAssetImage, validateImageFile
 } from "../services/assetsApi.js";
 import {
   PageHeader, PreviewNotice, StatusBadge, AssetArtwork, EmptyState
@@ -31,6 +32,18 @@ export function LiveAssetForm() {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [photo, setPhoto] = useState(null);
+  const [photoError, setPhotoError] = useState("");
+  function choosePhoto(file) {
+    try {
+      if (file) validateImageFile(file);
+      setPhoto(file || null);
+      setPhotoError("");
+    } catch (cause) {
+      setPhoto(null);
+      setPhotoError(cause.message);
+    }
+  }
   const change = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
   async function submit(event) {
@@ -51,7 +64,17 @@ export function LiveAssetForm() {
     }
     try {
       const asset = await createAsset(request, data);
-      navigate("/assets/" + encodeURIComponent(asset.id), { replace: true });
+      let imageWarning = null;
+      if (photo) {
+        try {
+          await uploadAssetImage(request, asset.id, photo);
+        } catch (cause) {
+          imageWarning = "Asset saved successfully, but photo upload failed: " + cause.message;
+        }
+      }
+      navigate("/assets/" + encodeURIComponent(asset.id), {
+        replace: true, state: imageWarning ? { imageWarning } : null
+      });
     } catch (cause) {
       setError(cause);
     } finally {
@@ -153,9 +176,23 @@ export function LiveAssetForm() {
                   value={form.serialNumber}
                   onChange={(value) => change("serialNumber", value)}
                 />
+                <label>
+                  Asset photo (optional)
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(event) => choosePhoto(event.target.files?.[0])}
+                    aria-describedby="uc-photo-hint"
+                  />
+                </label>
+                <p className="uc-muted" id="uc-photo-hint">
+                  One photo per asset · JPEG, PNG or WebP · Maximum 3 MB.
+                </p>
+                {photo && <p className="uc-muted">Selected: {photo.name}</p>}
+                {photoError && <ErrorNotice error={new Error(photoError)} />}
                 {error && <ErrorNotice error={error} />}
-                <button type="submit" className="uc-action uc-action-primary" disabled={saving}>
-                  {saving ? "Saving asset…" : "Save asset"}
+                <button type="submit" className="uc-action uc-action-primary" disabled={saving || !!photoError}>
+                  {saving ? "Saving resource and photo…" : "Save asset"}
                 </button>
               </form>
             )}
@@ -179,12 +216,39 @@ export function LiveAssetForm() {
 }
 
 export function LiveAssetDetails() {
-  const { request } = useAuth();
+  const { request, user } = useAuth();
   const { id } = useParams();
+  const { state } = useLocation();
+  const canUploadImage = ["ASSET_MANAGER", "ADMINISTRATOR"].includes(
+    user?.activeOrganization?.role
+  );
+  const [photo, setPhoto] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const [photoSuccess, setPhotoSuccess] = useState("");
+
   const loader = useCallback(
     (signal) => fetchAssetById(request, id, signal), [request, id],
   );
   const { data: asset, error, loading, slow, retry } = useRequest(loader);
+
+  async function savePhoto(event) {
+    event.preventDefault();
+    if (!photo || uploading) return;
+    setPhotoError("");
+    setPhotoSuccess("");
+    setUploading(true);
+    try {
+      await uploadAssetImage(request, id, photo);
+      setPhotoSuccess("Asset photo saved. The directory will display it after refresh.");
+      setPhoto(null);
+      retry();
+    } catch (cause) {
+      setPhotoError(cause.message);
+    } finally {
+      setUploading(false);
+    }
+  }
 
   if (loading) {
     return <main className="uc-main-page"><Loading slow={slow} /></main>;
@@ -248,9 +312,42 @@ export function LiveAssetDetails() {
               </div>
             ))}
           </dl>
+          {state?.imageWarning && <ErrorNotice error={new Error(state.imageWarning)} />}
+          {canUploadImage && (
+            <form className="uc-wf-form" onSubmit={savePhoto}>
+              <label>
+                {asset.imageMimeType ? "Replace asset photo" : "Add asset photo"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    setPhotoError("");
+                    setPhotoSuccess("");
+                    if (!file) return setPhoto(null);
+                    try {
+                      validateImageFile(file);
+                      setPhoto(file);
+                    } catch (cause) {
+                      setPhoto(null);
+                      setPhotoError(cause.message);
+                    }
+                  }}
+                />
+              </label>
+              <p className="uc-muted">JPEG, PNG or WebP · Maximum 3 MB · One image per asset.</p>
+              {photoError && <ErrorNotice error={new Error(photoError)} />}
+              {photoSuccess && <p role="status" className="uc-muted">{photoSuccess}</p>}
+              <button className="uc-action uc-action-primary"
+                type="submit" disabled={!photo || uploading}>
+                {uploading ? "Uploading photo…" : (asset.imageMimeType ? "Replace photo" : "Upload photo")}
+              </button>
+            </form>
+          )}
           <p className="uc-muted">
-            Live asset identity and details are verified by the API.
-            Editing and public QR lookup will become available with their backend endpoints.
+            Live asset identity, photos and details are protected by your
+            organization's authenticated API. Editing and public QR lookup
+            require separate backend endpoints.
           </p>
         </section>
       </div>
