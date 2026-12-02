@@ -32,3 +32,30 @@ export async function createAsset(request, data) {
   if (!result?.data?.id) throw Error("Unexpected asset registration response.");
   return result.data;
 }
+
+export const MAX_ASSET_IMAGE_BYTES = 3 * 1024 * 1024;
+export const ASSET_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+export function validateImageFile(file) {
+  if (!file || !ASSET_IMAGE_TYPES.includes(file.type))
+    throw Error("Choose a JPEG, PNG or WebP photo.");
+  if (!file.size) throw Error("Choose a nonempty photo.");
+  if (file.size > MAX_ASSET_IMAGE_BYTES) throw Error("Photo must be no larger than 3 MB.");
+  return file;
+}
+
+export async function uploadAssetImage(request, id, file) {
+  validateImageFile(file);
+  const result = await request("/api/v1/assets/" + encodeURIComponent(id) + "/image", {
+    method: "PUT", rawBody: file, contentType: file.type
+  });
+  if (!result?.data?.id || !result.data.imageMimeType)
+    throw Error("Unexpected image upload response.");
+  return result.data;
+}
+
+export function fetchAssetImage(request, id, signal) {
+  return request("/api/v1/assets/" + encodeURIComponent(id) + "/image", {
+    responseType: "blob", signal
+  });
+}

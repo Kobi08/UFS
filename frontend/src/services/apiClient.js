@@ -16,7 +16,7 @@ export function createApiClient({
 } = {}) {
   return async function request(
     path,
-    { method = "GET", body, signal, authenticate = true } = {},
+    { method = "GET", body, rawBody, contentType, responseType = "json", signal, authenticate = true } = {},
   ) {
     let response;
     try {
@@ -24,13 +24,14 @@ export function createApiClient({
         method,
         signal,
         headers: {
-          Accept: "application/json",
+          Accept: responseType === "blob" ? "image/jpeg, image/png, image/webp" : "application/json",
           ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+          ...(rawBody === undefined ? {} : { "Content-Type": contentType || rawBody?.type || "application/octet-stream" }),
           ...(authenticate && token
             ? { Authorization: `Bearer ${token}` }
             : {}),
         },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(rawBody !== undefined ? { body: rawBody } : body === undefined ? {} : { body: JSON.stringify(body) }),
       });
     } catch (error) {
       if (error.name === "AbortError") throw error;
@@ -38,6 +39,7 @@ export function createApiClient({
         "Cannot reach the server. Check your connection and try again.",
       );
     }
+    if (response.ok && responseType === "blob") return response.blob();
     const text = await response.text();
     let payload;
     try {

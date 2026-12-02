@@ -5,6 +5,7 @@ import argon2 from "argon2";
 import request from "supertest";
 import { app } from "../app.js";
 import { prisma } from "../database/prisma.js";
+import { removeAssetImage } from "../utils/assetImageStorage.js";
 
 // This integration file is intentionally excluded from default npm test.
 // Run only against the disposable local/CI unicore_test database.
@@ -84,6 +85,57 @@ test("PostgreSQL-backed asset workflow and tenant isolation", async () => {
         assert.ok(id);
         created.assets.push(id);
 
+        // Real, private image upload through the same authenticated asset route.
+        const photoPath = "/api/v1/assets/" + id + "/image";
+        const png = Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9o6P1kEAAAAASUVORK5CYII=",
+            "base64"
+        );
+        const missingPhoto = await request(app).get(photoPath)
+            .set(bearer(managerToken)).expect(404);
+        assert.equal(missingPhoto.body.error.code, "ASSET_IMAGE_NOT_FOUND");
+
+        await request(app).put(photoPath)
+            .set(bearer(standardToken))
+            .set("Content-Type", "image/png")
+            .send(png).expect(403);
+        await request(app).get(photoPath)
+            .set(bearer(outsiderToken)).expect(404);
+        await request(app).put(photoPath)
+            .set(bearer(outsiderToken))
+            .set("Content-Type", "image/png")
+            .send(png).expect(404);
+
+        const invalidImage = await request(app).put(photoPath)
+            .set(bearer(managerToken))
+            .set("Content-Type", "image/png")
+            .send(Buffer.from("Not a real PNG")).expect(400);
+        assert.equal(invalidImage.body.error.code, "INVALID_IMAGE_DATA");
+        const wrongType = await request(app).put(photoPath)
+            .set(bearer(managerToken))
+            .set("Content-Type", "image/svg+xml")
+            .send(Buffer.from("<svg></svg>")).expect(415);
+        assert.equal(wrongType.body.error.code, "INVALID_IMAGE_TYPE");
+
+        const uploaded = await request(app).put(photoPath)
+            .set(bearer(managerToken))
+            .set("Content-Type", "image/png")
+            .send(png).expect(200);
+        assert.equal(uploaded.body.data.imageMimeType, "image/png");
+        assert.ok(uploaded.body.data.imageUpdatedAt);
+
+        const photoGet = await request(app).get(photoPath)
+            .set(bearer(standardToken)).expect(200);
+        assert.match(photoGet.headers["content-type"], /image\/png/);
+        assert.equal(photoGet.headers["cache-control"], "private, no-store");
+        assert.equal(photoGet.headers["x-content-type-options"], "nosniff");
+        assert.deepEqual(photoGet.body, png);
+        const repeat = await request(app).put(photoPath)
+            .set(bearer(managerToken))
+            .set("Content-Type", "image/png")
+            .send(png).expect(200);
+        assert.ok(repeat.body.data.imageUpdatedAt);
+
         const details = await request(app).get("/api/v1/assets/" + id)
             .set(bearer(managerToken)).expect(200);
         assert.equal(details.body.data.category.name, "Measurement");
@@ -119,6 +171,13 @@ test("PostgreSQL-backed asset workflow and tenant isolation", async () => {
             .set(bearer(managerToken)).expect(400);
         assert.equal(blockedOrgQuery.body.error.code, "VALIDATION_ERROR");
     } finally {
+        const stored = await prisma.asset.findMany({
+            where: { id: { in: created.assets } },
+            select: { imageFileName: true }
+        });
+        for (const image of stored) {
+            if (image.imageFileName) await removeAssetImage(image.imageFileName);
+        }
         await prisma.asset.deleteMany({ where: { id: { in: created.assets } } });
         await prisma.assetCategory.deleteMany({ where: { id: { in: created.categories } } });
         await prisma.location.deleteMany({ where: { id: { in: created.locations } } });

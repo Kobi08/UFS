@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/apiError.js";
+import { saveAssetImage, loadAssetImage, removeAssetImage } from "../utils/assetImageStorage.js";
 import {
     PERMISSIONS,
     hasPermission
@@ -214,5 +215,60 @@ async function createAsset({ auth, data }) {
         return { categories, locations };
     }
 
-    return { listAssets, createAsset, getAssetById, listAssetOptions };
+
+    async function replaceAssetImage({ auth, assetId, data, contentType }) {
+        if (!auth?.userId || !auth?.organizationId) {
+            throw new ApiError(401, "AUTHENTICATION_REQUIRED", "Authentication is required.");
+        }
+        if (!hasPermission(auth.role, PERMISSIONS.CREATE_ASSETS)) {
+            throw new ApiError(403, "FORBIDDEN", "Only asset managers can upload images.");
+        }
+        await getAssetById({ auth, assetId });
+        const previous = await assetRepository.findStoredImage({
+            id: assetId, organizationId: auth.organizationId
+        });
+        const saved = await saveAssetImage({ data, contentType });
+        try {
+            const updated = await assetRepository.updateImageMetadata({
+                id: assetId, organizationId: auth.organizationId,
+                imageFileName: saved.fileName, imageMimeType: saved.mimeType
+            });
+            if (!updated) {
+                throw new ApiError(404, "ASSET_NOT_FOUND", "Asset not found.");
+            }
+            if (previous?.imageFileName && previous.imageFileName !== saved.fileName) {
+                try {
+                    await removeAssetImage(previous.imageFileName);
+                } catch (error) {
+                    console.warn("Could not remove replaced asset image:", error.message);
+                }
+            }
+            return updated;
+        } catch (error) {
+            await removeAssetImage(saved.fileName);
+            throw error;
+        }
+    }
+
+    async function readAssetImage({ auth, assetId }) {
+        if (!auth?.organizationId) {
+            throw new ApiError(401, "AUTHENTICATION_REQUIRED", "Authentication is required.");
+        }
+        const current = await assetRepository.findStoredImage({
+            id: assetId, organizationId: auth.organizationId
+        });
+        if (!current) {
+            throw new ApiError(404, "ASSET_NOT_FOUND", "Asset not found.");
+        }
+        if (!current.imageFileName || !current.imageMimeType) {
+            throw new ApiError(404, "ASSET_IMAGE_NOT_FOUND", "Asset has no image.");
+        }
+        return {
+            mimeType: current.imageMimeType,
+            data: await loadAssetImage(current.imageFileName)
+        };
+    }
+
+    return { listAssets, createAsset, getAssetById, listAssetOptions,
+        replaceAssetImage, readAssetImage };
 }
