@@ -145,6 +145,76 @@ test("PostgreSQL-backed asset workflow and tenant isolation", async () => {
         assert.equal(listing.body.data.length, 1);
         assert.equal(listing.body.meta.total, 1);
 
+        // PATCH metadata is scoped, preserves photo/QR/status and accepts nullable text.
+        const originalToken = details.body.data.qrToken;
+        const editPath = "/api/v1/assets/" + id;
+        const statusPath = editPath + "/status";
+        const edited = await request(app).patch(editPath)
+            .set(bearer(managerToken))
+            .send({
+                name: "Updated oscilloscope", description: "Calibrated",
+                manufacturer: "Example Instrument", categoryId: catA.id,
+                locationId: locA.id
+            }).expect(200);
+        assert.equal(edited.body.data.name, "Updated oscilloscope");
+        assert.equal(edited.body.data.imageMimeType, "image/png");
+        assert.equal(edited.body.data.qrToken, originalToken);
+        assert.equal(edited.body.data.operationalStatus, "OPERATIONAL");
+        const refreshed = await request(app).get(editPath)
+            .set(bearer(managerToken)).expect(200);
+        assert.equal(refreshed.body.data.name, "Updated oscilloscope");
+        const foundByName = await request(app).get("/api/v1/assets?search=Updated%20oscilloscope")
+            .set(bearer(managerToken)).expect(200);
+        assert.ok(foundByName.body.data.some(item => item.id === id));
+
+        await request(app).patch(editPath).set(bearer(standardToken))
+            .send({ name: "Forbidden" }).expect(403);
+        await request(app).patch(editPath).set(bearer(outsiderToken))
+            .send({ name: "Foreign" }).expect(404);
+        await request(app).patch(statusPath).set(bearer(outsiderToken))
+            .send({ operationalStatus: "RETIRED" }).expect(404);
+        await request(app).patch(statusPath).set(bearer(standardToken))
+            .send({ operationalStatus: "UNAVAILABLE" }).expect(403);
+        const badEdit = await request(app).patch(editPath).set(bearer(managerToken))
+            .send({ operationalStatus: "RETIRED" }).expect(400);
+        assert.equal(badEdit.body.error.code, "VALIDATION_ERROR");
+        const badCategory = await request(app).patch(editPath).set(bearer(managerToken))
+            .send({ categoryId: catB.id }).expect(400);
+        assert.equal(badCategory.body.error.code, "INVALID_CATEGORY");
+        const badLocation = await request(app).patch(editPath).set(bearer(managerToken))
+            .send({ locationId: locB.id }).expect(400);
+        assert.equal(badLocation.body.error.code, "INVALID_LOCATION");
+
+        // The existing composite index must protect code uniqueness on PATCH too.
+        const secondCode = "SECOND-" + suffix.slice(0, 8);
+        const second = await request(app).post("/api/v1/assets")
+            .set(bearer(managerToken))
+            .send({ ...payload, assetCode: secondCode }).expect(201);
+        created.assets.push(second.body.data.id);
+        const codeConflict = await request(app).patch(editPath)
+            .set(bearer(managerToken))
+            .send({ assetCode: secondCode }).expect(409);
+        assert.equal(codeConflict.body.error.code, "ASSET_CODE_CONFLICT");
+
+        // Status changes are independent from metadata; retirement is terminal.
+        for (const status of [
+            "UNAVAILABLE", "UNDER_MAINTENANCE", "OPERATIONAL", "RETIRED"
+        ]) {
+            const response = await request(app).patch(statusPath)
+                .set(bearer(managerToken))
+                .send({ operationalStatus: status }).expect(200);
+            assert.equal(response.body.data.operationalStatus, status);
+            assert.equal(response.body.data.qrToken, originalToken);
+            assert.equal(response.body.data.imageMimeType, "image/png");
+        }
+        const reactivated = await request(app).patch(statusPath)
+            .set(bearer(managerToken))
+            .send({ operationalStatus: "OPERATIONAL" }).expect(409);
+        assert.equal(reactivated.body.error.code, "ASSET_RETIRED");
+        const finalRecord = await request(app).get(editPath)
+            .set(bearer(managerToken)).expect(200);
+        assert.equal(finalRecord.body.data.operationalStatus, "RETIRED");
+
         const dup = await request(app).post("/api/v1/assets")
             .set(bearer(managerToken)).send(payload).expect(409);
         assert.equal(dup.body.error.code, "ASSET_CODE_CONFLICT");
