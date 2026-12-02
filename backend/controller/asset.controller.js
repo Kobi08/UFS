@@ -1,12 +1,12 @@
-export function listAssets(req,res){
+export function listAssets(req, res) {
     return res.status(200).json({
-            data: [],
-            meta: {
+        data: [],
+        meta: {
             page: 1,
             limit: 10,
             total: 0,
             totalPages: 0
-            }
+        }
 
     });
 }
@@ -32,7 +32,29 @@ export function createAssetController({ assetService }) {
             } catch (error) {
                 return next(error);
             }
+        },
+
+
+        async createAsset(req, res, next) {
+            try {
+                const asset = await assetService.createAsset({
+                    auth: {
+                        userId: req.user?.id,
+                        organizationId: req.user?.organizationId,
+                        role: req.user?.role
+                    },
+                    data: req.body
+                });
+
+                return res.status(201).json({
+                    data: asset
+                });
+
+            } catch (error) {
+                return next(error);
+            }
         }
+
     };
 }
 

@@ -1,0 +1,185 @@
+/** Presentation fixtures ported from the original UniCore Premium demo.
+ * Never use for real auth, permissions, or production API responses.
+ */
+export const demoAssets = [
+  {
+    id: "demo-osc-001",
+    assetCode: "LAB-OSC-001",
+    name: "Digital oscilloscope",
+    location: "Electronics Laboratory",
+    category: "measurement",
+    operationalStatus: "OPERATIONAL",
+    hue1: 200,
+    hue2: 330,
+    description:
+      "A shared measurement instrument for electrical and electronic laboratory sessions.",
+  },
+  {
+    id: "demo-prn-002",
+    assetCode: "LAB-PRN-002",
+    name: "3D printer",
+    location: "Fabrication Workshop",
+    category: "fabrication",
+    operationalStatus: "UNDER_MAINTENANCE",
+    hue1: 320,
+    hue2: 280,
+    description: "Rapid prototyping equipment used by student design teams.",
+  },
+  {
+    id: "demo-mul-003",
+    assetCode: "LAB-MUL-003",
+    name: "Digital multimeter",
+    location: "Electronics Laboratory",
+    category: "measurement",
+    operationalStatus: "UNAVAILABLE",
+    hue1: 190,
+    hue2: 300,
+    description: "Portable digital measurement equipment.",
+  },
+  {
+    id: "demo-cam-004",
+    assetCode: "LAB-CAM-004",
+    name: "Thermal camera",
+    location: "Instrument Store",
+    category: "imaging",
+    operationalStatus: "OPERATIONAL",
+    hue1: 340,
+    hue2: 200,
+    description: "Thermal imaging equipment for inspection and diagnostics.",
+  },
+  {
+    id: "demo-gen-005",
+    assetCode: "LAB-GEN-005",
+    name: "Function generator",
+    location: "Electronics Laboratory",
+    category: "measurement",
+    operationalStatus: "OPERATIONAL",
+    hue1: 210,
+    hue2: 320,
+    description: "Waveform source for laboratory experiments.",
+  },
+  {
+    id: "demo-spc-006",
+    assetCode: "LAB-SPC-006",
+    name: "Spectrum analyzer",
+    location: "RF Laboratory",
+    category: "measurement",
+    operationalStatus: "OPERATIONAL",
+    hue1: 280,
+    hue2: 200,
+    description: "RF measurement equipment for frequency-domain analysis.",
+  },
+  {
+    id: "demo-cnc-007",
+    assetCode: "LAB-CNC-007",
+    name: "Desktop CNC mill",
+    location: "Fabrication Workshop",
+    category: "fabrication",
+    operationalStatus: "OPERATIONAL",
+    hue1: 330,
+    hue2: 215,
+    description: "Desktop milling equipment for prototypes.",
+  },
+  {
+    id: "demo-scn-008",
+    assetCode: "LAB-SCN-008",
+    name: "3D scanner",
+    location: "Instrument Store",
+    category: "imaging",
+    operationalStatus: "OPERATIONAL",
+    hue1: 195,
+    hue2: 335,
+    description: "Portable three-dimensional scanning instrument.",
+  },
+  {
+    id: "demo-psu-009",
+    assetCode: "LAB-PSU-009",
+    name: "Bench power supply",
+    location: "Electronics Laboratory",
+    category: "measurement",
+    operationalStatus: "OPERATIONAL",
+    hue1: 200,
+    hue2: 275,
+    description: "Adjustable DC laboratory supply.",
+  },
+  {
+    id: "demo-scp-010",
+    assetCode: "LAB-SCP-010",
+    name: "Legacy oscilloscope",
+    location: "Instrument Store",
+    category: "measurement",
+    operationalStatus: "RETIRED",
+    hue1: 240,
+    hue2: 310,
+    description: "Retired equipment, retained for inventory reference.",
+  },
+];
+
+export const demoTickets = [
+  {
+    id: "DEMO-TK-001",
+    issue: "Extrusion stops during a print",
+    assetId: "demo-prn-002",
+    severity: "MEDIUM",
+    status: "IN_PROGRESS",
+    assignedTo: "Ruwan Fernando",
+  },
+  {
+    id: "DEMO-TK-002",
+    issue: "Display flickers intermittently",
+    assetId: "demo-mul-003",
+    severity: "HIGH",
+    status: "REPORTED",
+    assignedTo: null,
+  },
+  {
+    id: "DEMO-TK-003",
+    issue: "Battery performance is reduced",
+    assetId: "demo-scn-008",
+    severity: "LOW",
+    status: "AWAITING_VERIFICATION",
+    assignedTo: "Ruwan Fernando",
+  },
+];
+
+export const demoBookings = [
+  {
+    id: "DEMO-BK-001",
+    assetId: "demo-osc-001",
+    status: "APPROVED",
+    purpose: "Scheduled equipment session",
+  },
+  {
+    id: "DEMO-BK-002",
+    assetId: "demo-spc-006",
+    status: "PENDING",
+    purpose: "Project measurements",
+  },
+  {
+    id: "DEMO-BK-003",
+    assetId: "demo-cam-004",
+    status: "PENDING",
+    purpose: "Inspection and documentation",
+  },
+];
+
+export const labelStatus = (s) =>
+  ({
+    OPERATIONAL: "Operational",
+    UNAVAILABLE: "Unavailable",
+    UNDER_MAINTENANCE: "Under maintenance",
+    RETIRED: "Retired",
+    IN_PROGRESS: "In progress",
+    REPORTED: "Reported",
+    AWAITING_VERIFICATION: "Awaiting verification",
+    ASSIGNED: "Assigned",
+    VERIFIED: "Verified",
+    PENDING: "Pending",
+    APPROVED: "Approved",
+    REJECTED: "Rejected",
+    CANCELLED: "Cancelled",
+  })[s] ?? s;
+export const titleCase = (s) =>
+  String(s)
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());

@@ -1,8 +1,16 @@
 import { ApiError } from "../utils/apiError.js";
+import {
+    PERMISSIONS,
+    hasPermission
+} from "../common/permissions.js";
+
+import {
+    DuplicateAssetCodeError
+} from "../common/asset.errors.js";
 
 
 
-export function createAssetService({ assetRepository }) {
+export function createAssetService({ assetRepository,categoryRepository,locationRepository }) {
 
     /**
  * @param {object} options
@@ -101,5 +109,83 @@ export function createAssetService({ assetRepository }) {
         };
     }
 
-    return { listAssets };
+    
+async function createAsset({ auth, data }) {
+
+    // 1. Require trusted authenticated user context.
+    if (!auth?.userId || !auth?.organizationId) {
+        throw new ApiError(
+            401,
+            "AUTHENTICATION_REQUIRED",
+            "Authentication is required."
+        );
+    }
+
+    // 2. Verify asset creation permission.
+    if (!hasPermission(auth.role, PERMISSIONS.CREATE_ASSETS)) {
+        throw new ApiError(
+            403,
+            "FORBIDDEN",
+            "You do not have permission to create assets."
+        );
+    }
+
+    const organizationId = auth.organizationId;
+
+    // 3. Confirm both references belong to this organization.
+    const [category, location] = await Promise.all([
+        categoryRepository.findByIdInOrganization({
+            id: data.categoryId,
+            organizationId
+        }),
+
+        locationRepository.findByIdInOrganization({
+            id: data.locationId,
+            organizationId
+        })
+    ]);
+
+    if (!category) {
+        throw new ApiError(
+            400,
+            "INVALID_CATEGORY",
+            "Invalid asset category."
+        );
+    }
+
+    if (!location) {
+        throw new ApiError(
+            400,
+            "INVALID_LOCATION",
+            "Invalid asset location."
+        );
+    }
+
+    // 4. Persist using the trusted organization ID.
+    try {
+        const asset = await assetRepository.create({
+            data: {
+                ...data,
+                organizationId
+            }
+        });
+
+        return asset;
+
+    } catch (error) {
+
+        if (error instanceof DuplicateAssetCodeError) {
+            throw new ApiError(
+                409,
+                "ASSET_CODE_CONFLICT",
+                "Asset code already exists in this organization."
+            );
+        }
+
+        throw error;
+    }
+}
+
+
+    return { listAssets, createAsset };
 }
