@@ -64,3 +64,5 @@ export const createAssetBodySchema = z.strictObject({
     model: optionalText(120),
     serialNumber: optionalText(120)
 });
+
+export const assetIdParamsSchema = z.strictObject({ assetId: z.uuid() });

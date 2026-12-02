@@ -69,9 +69,9 @@ export function AssetArtwork({ asset }) {
       <div className="uc-art-orb">
         <UiIcon
           name={
-            asset.category === "fabrication"
+            String(asset.category ?? "").toLowerCase().includes("fabrication")
               ? "layers"
-              : asset.category === "measurement"
+              : String(asset.category ?? "").toLowerCase().includes("measurement")
                 ? "chart"
                 : "box"
           }

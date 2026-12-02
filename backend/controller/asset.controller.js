@@ -1,40 +1,14 @@
-export function listAssets(req, res) {
-    return res.status(200).json({
-        data: [],
-        meta: {
-            page: 1,
-            limit: 10,
-            total: 0,
-            totalPages: 0
-        }
-
-    });
-}
-
-
-//factory function
-
-
 export function createAssetController({ assetService }) {
-
     return {
         async listAssets(req, res, next) {
             try {
                 const result = await assetService.listAssets({
-                    auth: {
-                        organizationId: req.user?.organizationId
-                    },
+                    auth: { organizationId: req.user?.organizationId },
                     query: res.locals.validatedQuery
                 });
-
                 return res.status(200).json(result);
-
-            } catch (error) {
-                return next(error);
-            }
+            } catch (error) { return next(error); }
         },
-
-
         async createAsset(req, res, next) {
             try {
                 const asset = await assetService.createAsset({
@@ -45,18 +19,25 @@ export function createAssetController({ assetService }) {
                     },
                     data: req.body
                 });
-
-                return res.status(201).json({
-                    data: asset
+                return res.status(201).json({ data: asset });
+            } catch (error) { return next(error); }
+        },
+        async getAssetById(req, res, next) {
+            try {
+                const asset = await assetService.getAssetById({
+                    auth: { organizationId: req.user?.organizationId },
+                    assetId: res.locals.validatedParams.assetId
                 });
-
-            } catch (error) {
-                return next(error);
-            }
+                return res.status(200).json({ data: asset });
+            } catch (error) { return next(error); }
+        },
+        async listAssetOptions(req, res, next) {
+            try {
+                const options = await assetService.listAssetOptions({
+                    auth: { organizationId: req.user?.organizationId }
+                });
+                return res.status(200).json({ data: options });
+            } catch (error) { return next(error); }
         }
-
     };
 }
-
-
-

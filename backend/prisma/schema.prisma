@@ -33,6 +33,9 @@ model Organization {
   status RecordStatus @default(ACTIVE)
 
   users User[]
+  assetCategories AssetCategory[]
+  locations Location[]
+  assets Asset[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -67,4 +70,65 @@ model RevokedToken {
   revokedAt DateTime @default(now())
 
   @@index([expiresAt])
+}
+
+enum AssetOperationalStatus {
+  OPERATIONAL
+  UNAVAILABLE
+  UNDER_MAINTENANCE
+  RETIRED
+}
+
+model AssetCategory {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  name           String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  assets         Asset[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+}
+
+model Location {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  name           String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  assets         Asset[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+}
+
+model Asset {
+  id                String @id @default(uuid()) @db.Uuid
+  organizationId    String @db.Uuid
+  assetCode         String
+  name              String
+  description       String?
+  categoryId        String @db.Uuid
+  locationId        String @db.Uuid
+  operationalStatus AssetOperationalStatus @default(OPERATIONAL)
+  manufacturer      String?
+  model             String?
+  serialNumber      String?
+  qrToken           String @unique @default(uuid()) @db.Uuid
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  category     AssetCategory @relation(fields: [categoryId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  location     Location @relation(fields: [locationId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([organizationId, assetCode])
+  @@index([organizationId, operationalStatus])
+  @@index([organizationId, categoryId])
+  @@index([organizationId, locationId])
 }
