@@ -26,3 +26,13 @@ assetsRoutes.get("/:assetId", bearerAuth,
 assetsRoutes.post("/", bearerAuth,
     requirePermission(PERMISSIONS.CREATE_ASSETS),
     validateBody(createAssetBodySchema), assetController.createAsset);
+
+const imageParser = express.raw({ type: "image/*", limit: "3mb" });
+
+assetsRoutes.get("/:assetId/image", bearerAuth,
+    requirePermission(PERMISSIONS.VIEW_ASSETS),
+    validateParams(assetIdParamsSchema), assetController.getAssetImage);
+
+assetsRoutes.put("/:assetId/image", bearerAuth,
+    requirePermission(PERMISSIONS.CREATE_ASSETS),
+    validateParams(assetIdParamsSchema), imageParser, assetController.putAssetImage);

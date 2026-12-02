@@ -17,6 +17,15 @@ export function errorHandler(err, req, res, next) {
         });
     }
 
+    if (err.type === "entity.too.large" || err.status === 413) {
+        return res.status(413).json({
+            error: {
+                code: "IMAGE_TOO_LARGE",
+                message: "Uploaded request body exceeds the 3 MB asset photo limit."
+            }
+        });
+    }
+
     // Handle expected application errors
     if (err instanceof ApiError) {
         return res.status(err.statusCode).json({

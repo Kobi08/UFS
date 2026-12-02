@@ -6,3 +6,5 @@ node_modules
 
 !.env.example
 !.env.test.example
+# Local asset image files are not committed; back up this directory separately.
+/uploads/

@@ -5,7 +5,8 @@ const assetSelect = {
     id: true, organizationId: true, assetCode: true, name: true,
     description: true, categoryId: true, locationId: true,
     operationalStatus: true, manufacturer: true, model: true,
-    serialNumber: true, qrToken: true, createdAt: true, updatedAt: true,
+    serialNumber: true, qrToken: true, imageMimeType: true,
+    imageUpdatedAt: true, createdAt: true, updatedAt: true,
     category: { select: { id: true, name: true } },
     location: { select: { id: true, name: true } }
 };
@@ -57,5 +58,19 @@ export const assetRepository = {
             }
             throw error;
         }
+    },
+    findStoredImage({ id, organizationId }) {
+        return prisma.asset.findFirst({
+            where: { id, organizationId },
+            select: { imageFileName: true, imageMimeType: true }
+        });
+    },
+    async updateImageMetadata({ id, organizationId, imageFileName, imageMimeType }) {
+        const updated = await prisma.asset.updateMany({
+            where: { id, organizationId },
+            data: { imageFileName, imageMimeType, imageUpdatedAt: new Date() }
+        });
+        if (updated.count !== 1) return null;
+        return this.findByIdInOrganization({ id, organizationId });
     }
 };

@@ -31,6 +31,34 @@ export function createAssetController({ assetService }) {
                 return res.status(200).json({ data: asset });
             } catch (error) { return next(error); }
         },
+        async putAssetImage(req, res, next) {
+            try {
+                const asset = await assetService.replaceAssetImage({
+                    auth: {
+                        userId: req.user?.id,
+                        organizationId: req.user?.organizationId,
+                        role: req.user?.role
+                    },
+                    assetId: res.locals.validatedParams.assetId,
+                    data: req.body,
+                    contentType: req.get("Content-Type")
+                });
+                return res.status(200).json({ data: asset });
+            } catch (error) { return next(error); }
+        },
+        async getAssetImage(req, res, next) {
+            try {
+                const image = await assetService.readAssetImage({
+                    auth: { organizationId: req.user?.organizationId },
+                    assetId: res.locals.validatedParams.assetId
+                });
+                return res.status(200)
+                    .set("Cache-Control", "private, no-store")
+                    .set("X-Content-Type-Options", "nosniff")
+                    .type(image.mimeType)
+                    .send(image.data);
+            } catch (error) { return next(error); }
+        },
         async listAssetOptions(req, res, next) {
             try {
                 const options = await assetService.listAssetOptions({

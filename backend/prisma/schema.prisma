@@ -120,6 +120,9 @@ model Asset {
   model             String?
   serialNumber      String?
   qrToken           String @unique @default(uuid()) @db.Uuid
+  imageFileName     String?
+  imageMimeType     String?
+  imageUpdatedAt    DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
