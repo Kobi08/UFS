@@ -339,6 +339,21 @@ async function createAsset({ auth, data }) {
         return asset;
     }
 
+    async function getPublicAssetByQrToken({ qrToken }) {
+        // This public read deliberately omits IDs, org details, photos, QR token,
+        // serial number, locations, internal notes and user information.
+        const asset = await assetRepository.findPublicByQrToken({ qrToken });
+        if (!asset) {
+            throw new ApiError(404, "ASSET_NOT_FOUND", "Asset not found.");
+        }
+        return {
+            name: asset.name,
+            assetCode: asset.assetCode,
+            operationalStatus: asset.operationalStatus
+        };
+    }
+
     return { listAssets, createAsset, getAssetById, listAssetOptions,
-        replaceAssetImage, readAssetImage, updateAsset, updateAssetStatus };
+        replaceAssetImage, readAssetImage, updateAsset, updateAssetStatus,
+        getPublicAssetByQrToken };
 }

@@ -89,3 +89,6 @@ export const updateAssetStatusBodySchema = z.strictObject({
         "OPERATIONAL", "UNAVAILABLE", "UNDER_MAINTENANCE", "RETIRED"
     ])
 });
+
+// UUID is the existing Prisma-generated QR lookup identifier, not a bearer credential.
+export const publicQrParamsSchema = z.strictObject({ qrToken: z.uuid() });
