@@ -5,6 +5,7 @@ on:
     branches:
       - feature/mid-eval-live-assets-20261202
       - feature/mid-eval-asset-photos-20261202
+      - feature/mid-eval-asset-edit-status-20261202
 jobs:
   backend:
     runs-on: ubuntu-latest
