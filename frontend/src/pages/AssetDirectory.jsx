@@ -44,7 +44,7 @@ function AssetCard({ asset, index, stack }) {
           >
             View asset <UiIcon name="arrow" size={16} />
           </Link>
-          {isDemo && (
+          {isDemo ? (
           <Link
             className={
               "uc-action uc-action-primary" +
@@ -66,6 +66,14 @@ function AssetCard({ asset, index, stack }) {
           >
             Book a time
           </Link>
+          ) : (
+            <span
+              className="uc-action uc-action-primary uc-action-disabled"
+              aria-disabled="true"
+              title="Booking becomes available after its live API is integrated."
+            >
+              Book a time
+            </span>
           )}
         </div>
       </div>
