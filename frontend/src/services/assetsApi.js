@@ -59,3 +59,20 @@ export function fetchAssetImage(request, id, signal) {
     responseType: "blob", signal
   });
 }
+
+
+// These PATCH endpoints are distinct: asset metadata editing does not change status.
+export async function updateAsset(request, id, data) {
+  const result = await request("/api/v1/assets/" + encodeURIComponent(id), {
+    method: "PATCH", body: data
+  });
+  if (!result?.data?.id) throw Error("Unexpected asset edit response.");
+  return result.data;
+}
+export async function updateAssetStatus(request, id, operationalStatus) {
+  const result = await request("/api/v1/assets/" + encodeURIComponent(id) + "/status", {
+    method: "PATCH", body: { operationalStatus }
+  });
+  if (!result?.data?.id) throw Error("Unexpected asset status response.");
+  return result.data;
+}

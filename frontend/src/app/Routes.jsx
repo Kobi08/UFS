@@ -4,7 +4,7 @@ import { isDemo } from "./config.js";
 import { useWorkspace } from "../demo/WorkspaceState.js";
 import { Unavailable, Loading, StatusPage } from "../components/States.jsx";
 import { LiveDashboard } from "../pages/LivePages.jsx";
-import { LiveAssetForm, LiveAssetDetails } from "../pages/LiveAssetWorkflow.jsx";
+import { LiveAssetForm, LiveAssetDetails, LiveAssetEditForm } from "../pages/LiveAssetWorkflow.jsx";
 const load = (path, name = "default") =>
   lazy(() => path().then((module) => ({ default: module[name] })));
 const Dashboard = load(() => import("../pages/Dashboard.jsx"));
@@ -94,7 +94,7 @@ export default function AppRoutes() {
         <Route
           path="/assets/:id/edit"
           element={
-            <Feature name="Asset editing" roles={managers}>
+            <Feature name="Asset editing" roles={managers} live={<LiveAssetEditForm />}>
               <AssetForm />
             </Feature>
           }
