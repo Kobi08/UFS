@@ -39,6 +39,18 @@ export const assetRepository = {
     count({ filters }) {
         return prisma.asset.count({ where: assetWhere(filters) });
     },
+    // A QR token identifies an asset, but never authorizes a protected operation.
+    // Public response contains ONLY the explicitly approved fields.
+    findPublicByQrToken({ qrToken }) {
+        return prisma.asset.findUnique({
+            where: { qrToken },
+            select: {
+                name: true,
+                assetCode: true,
+                operationalStatus: true
+            }
+        });
+    },
     findByIdInOrganization({ id, organizationId }) {
         return prisma.asset.findFirst({
             where: { id, organizationId },

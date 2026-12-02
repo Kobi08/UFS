@@ -5,6 +5,7 @@ import { useRequest } from "../hooks/useRequest.js";
 import { Field } from "../components/FormFields.jsx";
 import AssetPhotoPicker from "../components/AssetPhotoPicker.jsx";
 import UiIcon from "../components/UiIcon.jsx";
+import AssetQrPanel from "../components/AssetQrPanel.jsx";
 import {
   createAsset, fetchAssetById, fetchAssetOptions,
   uploadAssetImage, validateImageFile, updateAsset, updateAssetStatus
@@ -431,12 +432,12 @@ export function LiveAssetDetails() {
             </form>
           )}
           <p className="uc-muted">
-            Live asset identity, photos and details are protected by your
-            organization's authenticated API. Editing and public QR lookup
-            require separate backend endpoints.
+            Editing and private photos remain protected by your
+            organization's authenticated API.
           </p>
         </section>
       </div>
+      <AssetQrPanel asset={asset} />
     </main>
   );
 }

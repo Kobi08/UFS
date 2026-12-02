@@ -1,5 +1,16 @@
 export function createAssetController({ assetService }) {
     return {
+        async getPublicAssetByQrToken(req, res, next) {
+            try {
+                const asset = await assetService.getPublicAssetByQrToken({
+                    qrToken: res.locals.validatedParams.qrToken
+                });
+                return res.status(200)
+                    .set("Cache-Control", "no-store")
+                    .set("X-Content-Type-Options", "nosniff")
+                    .json({ data: asset });
+            } catch (error) { return next(error); }
+        },
         async listAssets(req, res, next) {
             try {
                 const result = await assetService.listAssets({

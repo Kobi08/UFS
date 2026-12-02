@@ -85,6 +85,24 @@ test("PostgreSQL-backed asset workflow and tenant isolation", async () => {
         assert.ok(id);
         created.assets.push(id);
 
+        // Anonymous scan uses the real Prisma QR token, not the asset ID or JWT.
+        const qrToken = post.body.data.qrToken;
+        const publicPath = "/api/v1/public/assets/" + qrToken;
+        assert.ok(qrToken);
+        const anonymous = await request(app).get(publicPath).expect(200);
+        assert.deepEqual(anonymous.body, {
+            data: {
+                name: payload.name,
+                assetCode: payload.assetCode,
+                operationalStatus: "OPERATIONAL"
+            }
+        });
+        assert.equal(anonymous.headers["cache-control"], "no-store");
+        await request(app).get("/api/v1/public/assets/invalid-qr").expect(400);
+        await request(app).get(
+            "/api/v1/public/assets/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        ).expect(404);
+
         // Real, private image upload through the same authenticated asset route.
         const photoPath = "/api/v1/assets/" + id + "/image";
         const png = Buffer.from(
@@ -206,6 +224,11 @@ test("PostgreSQL-backed asset workflow and tenant isolation", async () => {
             assert.equal(response.body.data.operationalStatus, status);
             assert.equal(response.body.data.qrToken, originalToken);
             assert.equal(response.body.data.imageMimeType, "image/png");
+            // The same QR label always reflects current persisted status.
+            const scan = await request(app).get(publicPath).expect(200);
+            assert.equal(scan.body.data.operationalStatus, status);
+            assert.deepEqual(Object.keys(scan.body.data).sort(),
+                ["assetCode", "name", "operationalStatus"]);
         }
         const reactivated = await request(app).patch(statusPath)
             .set(bearer(managerToken))
