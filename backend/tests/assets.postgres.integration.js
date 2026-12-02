@@ -86,9 +86,9 @@ test("PostgreSQL-backed asset workflow and tenant isolation", async () => {
         created.assets.push(id);
 
         // Anonymous scan uses the real Prisma QR token, not the asset ID or JWT.
-        const token = post.body.data.qrToken;
-        const publicPath = "/api/v1/public/assets/" + token;
-        assert.ok(token);
+        const qrToken = post.body.data.qrToken;
+        const publicPath = "/api/v1/public/assets/" + qrToken;
+        assert.ok(qrToken);
         const anonymous = await request(app).get(publicPath).expect(200);
         assert.deepEqual(anonymous.body, {
             data: {
