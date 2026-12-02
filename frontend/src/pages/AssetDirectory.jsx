@@ -317,10 +317,15 @@ export default function AssetDirectory() {
               {visible.map((a) => (
                 <tr key={a.id}>
                   <td>
-                    <Link to={"/assets/" + encodeURIComponent(a.id)}>
-                      {a.name}
-                    </Link>
-                    <small>{a.assetCode}</small>
+                    <span className="uc-table-resource">
+                      <AssetArtwork asset={a} />
+                      <span>
+                        <Link to={"/assets/" + encodeURIComponent(a.id)}>
+                          {a.name}
+                        </Link>
+                        <small>{a.assetCode}</small>
+                      </span>
+                    </span>
                   </td>
                   <td>{titleCase(a.category)}</td>
                   <td>{a.location}</td>

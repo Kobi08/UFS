@@ -1,6 +1,7 @@
 import { isDemo } from "../app/config.js";
 import { Link } from "react-router";
 import UiIcon from "./UiIcon.jsx";
+import AssetPhoto from "./AssetPhoto.jsx";
 import { labelStatus } from "../utils/format.js";
 
 export function PageHeader({
@@ -66,6 +67,7 @@ export function AssetArtwork({ asset }) {
         "--art-hue-b": asset.hue2 ?? 320,
       }}
     >
+      <AssetPhoto asset={asset} />
       <div className="uc-art-orb">
         <UiIcon
           name={
