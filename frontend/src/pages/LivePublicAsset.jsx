@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { createApiClient } from "../services/apiClient.js";
-import { apiBase } from "../app/config.js";
+// QR scans use the frontend's same-origin /api proxy on phone and desktop.
 import { fetchPublicAsset } from "../services/publicAssetsApi.js";
 import { useRequest } from "../hooks/useRequest.js";
 import { PageHeader, StatusBadge } from "../components/PremiumUI.jsx";
@@ -12,7 +12,7 @@ export function LivePublicAsset() {
   // Public route is outside Protected: no sign-in and no bearer token.
   const { id: qrToken } = useParams();
   const request = useMemo(
-    () => createApiClient({ baseUrl: apiBase, token: "" }), []
+    () => createApiClient({ baseUrl: "", token: "" }), []
   );
   const load = useCallback(
     signal => fetchPublicAsset(request, qrToken, signal),
