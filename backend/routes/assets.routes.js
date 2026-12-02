@@ -6,7 +6,8 @@ import { validateQuery } from "../midleware/validateQuery.middleware.js";
 import { validateBody } from "../midleware/validate.middleware.js";
 import { validateParams } from "../midleware/validateParams.middleware.js";
 import {
-    assetListQuerySchema, createAssetBodySchema, assetIdParamsSchema
+    assetListQuerySchema, createAssetBodySchema, assetIdParamsSchema,
+    updateAssetBodySchema, updateAssetStatusBodySchema
 } from "../validation/asset.validation.js";
 import { PERMISSIONS } from "../common/permissions.js";
 
@@ -26,6 +27,16 @@ assetsRoutes.get("/:assetId", bearerAuth,
 assetsRoutes.post("/", bearerAuth,
     requirePermission(PERMISSIONS.CREATE_ASSETS),
     validateBody(createAssetBodySchema), assetController.createAsset);
+
+assetsRoutes.patch("/:assetId", bearerAuth,
+    requirePermission(PERMISSIONS.EDIT_ASSETS),
+    validateParams(assetIdParamsSchema),
+    validateBody(updateAssetBodySchema), assetController.updateAsset);
+
+assetsRoutes.patch("/:assetId/status", bearerAuth,
+    requirePermission(PERMISSIONS.EDIT_ASSETS),
+    validateParams(assetIdParamsSchema),
+    validateBody(updateAssetStatusBodySchema), assetController.updateAssetStatus);
 
 const imageParser = express.raw({ type: "image/*", limit: "3mb" });
 

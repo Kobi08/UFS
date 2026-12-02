@@ -22,6 +22,34 @@ export function createAssetController({ assetService }) {
                 return res.status(201).json({ data: asset });
             } catch (error) { return next(error); }
         },
+        async updateAsset(req, res, next) {
+            try {
+                const asset = await assetService.updateAsset({
+                    auth: {
+                        userId: req.user?.id,
+                        organizationId: req.user?.organizationId,
+                        role: req.user?.role
+                    },
+                    assetId: res.locals.validatedParams.assetId,
+                    data: req.body
+                });
+                return res.status(200).json({ data: asset });
+            } catch (error) { return next(error); }
+        },
+        async updateAssetStatus(req, res, next) {
+            try {
+                const asset = await assetService.updateAssetStatus({
+                    auth: {
+                        userId: req.user?.id,
+                        organizationId: req.user?.organizationId,
+                        role: req.user?.role
+                    },
+                    assetId: res.locals.validatedParams.assetId,
+                    operationalStatus: req.body.operationalStatus
+                });
+                return res.status(200).json({ data: asset });
+            } catch (error) { return next(error); }
+        },
         async getAssetById(req, res, next) {
             try {
                 const asset = await assetService.getAssetById({

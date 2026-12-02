@@ -59,6 +59,33 @@ export const assetRepository = {
             throw error;
         }
     },
+    async updateDetails({ id, organizationId, data }) {
+        try {
+            const result = await prisma.asset.updateMany({
+                where: { id, organizationId }, data
+            });
+            if (result.count !== 1) return null;
+            return this.findByIdInOrganization({ id, organizationId });
+        } catch (error) {
+            const target = error?.meta?.target;
+            const codeDuplicate = error?.code === "P2002" && (
+                Array.isArray(target)
+                    ? target.includes("assetCode")
+                    : String(target || "").includes("organizationId_assetCode")
+            );
+            if (codeDuplicate) throw new DuplicateAssetCodeError();
+            throw error;
+        }
+    },
+    // Compare the current status when updating to avoid a stale concurrent write.
+    async updateOperationalStatus({ id, organizationId, expectedStatus, operationalStatus }) {
+        const result = await prisma.asset.updateMany({
+            where: { id, organizationId, operationalStatus: expectedStatus },
+            data: { operationalStatus }
+        });
+        if (result.count !== 1) return null;
+        return this.findByIdInOrganization({ id, organizationId });
+    },
     findStoredImage({ id, organizationId }) {
         return prisma.asset.findFirst({
             where: { id, organizationId },
