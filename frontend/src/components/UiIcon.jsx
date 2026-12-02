@@ -88,6 +88,19 @@ const artwork = {
       <path d="m12 3 10 18H2L12 3zM12 9v5M12 17v.5" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="8.5" cy="9" r="1.5" />
+      <path d="m3 17 5-5 4 4 4-5 5 5" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 16V3m-5 5 5-5 5 5" />
+      <path d="M4 17v3h16v-3" />
+    </>
+  ),
   more: (
     <>
       <circle cx="12" cy="5" r="1" />

@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../contexts/AuthContext.js";
 import { useRequest } from "../hooks/useRequest.js";
 import { Field } from "../components/FormFields.jsx";
+import AssetPhotoPicker from "../components/AssetPhotoPicker.jsx";
+import UiIcon from "../components/UiIcon.jsx";
 import {
   createAsset, fetchAssetById, fetchAssetOptions,
   uploadAssetImage, validateImageFile
@@ -176,19 +178,12 @@ export function LiveAssetForm() {
                   value={form.serialNumber}
                   onChange={(value) => change("serialNumber", value)}
                 />
-                <label>
-                  Asset photo (optional)
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(event) => choosePhoto(event.target.files?.[0])}
-                    aria-describedby="uc-photo-hint"
-                  />
-                </label>
-                <p className="uc-muted" id="uc-photo-hint">
-                  One photo per asset · JPEG, PNG or WebP · Maximum 3 MB.
-                </p>
-                {photo && <p className="uc-muted">Selected: {photo.name}</p>}
+                <AssetPhotoPicker
+                  value={photo}
+                  onChange={choosePhoto}
+                  disabled={saving}
+                  label="Asset photo"
+                />
                 {photoError && <ErrorNotice error={new Error(photoError)} />}
                 {error && <ErrorNotice error={error} />}
                 <button type="submit" className="uc-action uc-action-primary" disabled={saving || !!photoError}>
@@ -315,32 +310,32 @@ export function LiveAssetDetails() {
           {state?.imageWarning && <ErrorNotice error={new Error(state.imageWarning)} />}
           {canUploadImage && (
             <form className="uc-wf-form" onSubmit={savePhoto}>
-              <label>
-                {asset.imageMimeType ? "Replace asset photo" : "Add asset photo"}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    setPhotoError("");
-                    setPhotoSuccess("");
-                    if (!file) return setPhoto(null);
-                    try {
-                      validateImageFile(file);
-                      setPhoto(file);
-                    } catch (cause) {
-                      setPhoto(null);
-                      setPhotoError(cause.message);
-                    }
-                  }}
-                />
-              </label>
-              <p className="uc-muted">JPEG, PNG or WebP · Maximum 3 MB · One image per asset.</p>
+              <AssetPhotoPicker
+                label="Asset photo"
+                value={photo}
+                existing={Boolean(asset.imageMimeType)}
+                disabled={uploading}
+                onChange={(file) => {
+                  setPhotoError("");
+                  setPhotoSuccess("");
+                  if (!file) return setPhoto(null);
+                  try {
+                    validateImageFile(file);
+                    setPhoto(file);
+                  } catch (cause) {
+                    setPhoto(null);
+                    setPhotoError(cause.message);
+                  }
+                }}
+              />
               {photoError && <ErrorNotice error={new Error(photoError)} />}
               {photoSuccess && <p role="status" className="uc-muted">{photoSuccess}</p>}
               <button className="uc-action uc-action-primary"
                 type="submit" disabled={!photo || uploading}>
-                {uploading ? "Uploading photo…" : (asset.imageMimeType ? "Replace photo" : "Upload photo")}
+                <UiIcon name="upload" size={17} />
+                {uploading
+                  ? "Saving photo…"
+                  : (asset.imageMimeType ? "Replace photo" : "Upload photo")}
               </button>
             </form>
           )}

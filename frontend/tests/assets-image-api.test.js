@@ -63,3 +63,24 @@ test("premium Grid/Table/Stack and original artwork still own the image frame", 
     assert.match(live, /uploadAssetImage/);
     assert.match(live, /className="uc-two-panels"/);
 });
+
+test("asset photo selection uses original premium actions, never browser default chooser UI", () => {
+    const get = path => readFileSync(new URL(path, import.meta.url), "utf8");
+    const picker = get("../src/components/AssetPhotoPicker.jsx");
+    const css = get("../src/components/AssetPhotoPicker.css");
+    const live = get("../src/pages/LiveAssetWorkflow.jsx");
+    assert.match(live, /<AssetPhotoPicker/);
+    assert.equal((live.match(/<AssetPhotoPicker/g) || []).length, 2);
+    assert.doesNotMatch(live, /<input\s+type="file"/);
+    assert.match(picker, /className=\{"uc-action uc-photo-picker-trigger"/);
+    assert.match(picker, /type="file"/);
+    assert.match(picker, /aria-label=\{existing \?/);
+    assert.match(picker, /"Change selection"/);
+    assert.match(picker, /"Choose replacement"/);
+    assert.match(picker, /onChange\(null\)/);
+    assert.match(css, /var\(--cardS\)/);
+    assert.match(css, /var\(--ink\)/);
+    assert.match(css, /:focus-within/);
+    assert.match(css, /opacity: 0/);
+    assert.match(live, /className="uc-action uc-action-primary"/);
+});
