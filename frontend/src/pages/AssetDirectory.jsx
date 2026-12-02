@@ -351,7 +351,7 @@ export default function AssetDirectory() {
       <footer className="uc-directory-footer">
         <span>
           {total
-            ? \`\${(safePage - 1) * limit + 1}–\${Math.min(safePage * limit, total)} of \${total}\`
+            ? [(safePage - 1) * limit + 1, "–", Math.min(safePage * limit, total), " of ", total].join("")
             : "0"}{" "}
           resources · {isDemo ? "Demo data" : "Live PostgreSQL data"}
         </span>
